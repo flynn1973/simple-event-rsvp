@@ -147,6 +147,34 @@ $list = new ReflectionMethod( SimpleEventRSVP\Admin::class, 'rsvp_events' );
 $list->setAccessible( true );
 $listed = wp_list_pluck( (array) $list->invoke( null ), 'ID' );
 $serv_check( ! array_diff( array_filter( $events ), $listed ), 'admin event list finds RSVP-enabled events' );
+if ( array_diff( array_filter( $events ), $listed ) ) {
+	// Diagnostics: the same query in variants, to see which part TEC changes.
+	$base = [
+		'post_type'                    => 'tribe_events',
+		'post_status'                  => [ 'publish', 'future', 'draft', 'pending', 'private' ],
+		'numberposts'                  => 500,
+		'tribe_suppress_query_filters' => true,
+		'meta_query'                   => [
+			'enabled' => [ 'key' => '_serv_enabled', 'value' => '1' ],
+			'start'   => [ 'key' => '_EventStartDate', 'compare' => 'EXISTS' ],
+		],
+		'orderby'                      => [ 'start' => 'DESC' ],
+	];
+	$variants = [
+		'as used by the plugin'          => $base,
+		'without tribe_suppress_...'     => array_diff_key( $base, [ 'tribe_suppress_query_filters' => 1 ] ),
+		'without orderby'                => array_diff_key( $base, [ 'orderby' => 1 ] ),
+		'only _serv_enabled meta'        => array_merge( array_diff_key( $base, [ 'orderby' => 1 ] ), [ 'meta_query' => [ [ 'key' => '_serv_enabled', 'value' => '1' ] ] ] ),
+		'suppress_filters false'         => array_merge( $base, [ 'suppress_filters' => false ] ),
+		'all tribe_events, no meta'      => [ 'post_type' => 'tribe_events', 'post_status' => 'any', 'numberposts' => 500 ],
+	];
+	foreach ( $variants as $label => $q ) {
+		$serv_info( sprintf( '%-30s -> %s', $label, implode( ',', wp_list_pluck( get_posts( $q ), 'ID' ) ) ?: '(none)' ) );
+	}
+	$wpq = new WP_Query( array_merge( $base, [ 'posts_per_page' => 500, 'suppress_filters' => true ] ) );
+	$serv_info( 'SQL: ' . preg_replace( '/\s+/', ' ', (string) $wpq->request ) );
+	$serv_info( 'expected IDs: ' . implode( ',', array_filter( $events ) ) . '; meta _serv_enabled: ' . implode( ',', array_map( static fn( $id ) => var_export( get_post_meta( $id, '_serv_enabled', true ), true ), array_filter( $events ) ) ) );
+}
 
 if ( '' !== $urls_file ) {
 	file_put_contents( $urls_file, implode( "\n", $lines ) . "\n" );
