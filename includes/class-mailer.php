@@ -6,7 +6,8 @@ namespace SimpleEventRSVP;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Plain-text emails built from editable templates (Events → RSVP Settings).
+ * Emails built from editable plain-text templates (Events → RSVP Settings), sent as
+ * HTML with the plain text as the alternative part.
  * Emails are always written in the site language, even when an admin using
  * another dashboard language triggers them.
  */
@@ -309,17 +310,88 @@ final class Mailer {
 	}
 
 	private static function send( string $to, string $subject, string $body ): bool {
-		$body = preg_replace( "/\n{3,}/", "\n\n", str_replace( "\r\n", "\n", $body ) ) ?? $body; // Tidy gaps from empty placeholders.
-		$args = apply_filters(
+		$body    = preg_replace( "/\n{3,}/", "\n\n", str_replace( "\r\n", "\n", $body ) ) ?? $body; // Tidy gaps from empty placeholders.
+		$subject = wp_strip_all_tags( str_replace( [ "\r", "\n" ], ' ', $subject ) );
+		$html    = (bool) apply_filters( 'serv_html_mail', true );
+		$args    = apply_filters(
 			'serv_mail',
 			[
 				'to'      => $to,
-				'subject' => wp_strip_all_tags( str_replace( [ "\r", "\n" ], ' ', $subject ) ),
-				'body'    => $body,
-				'headers' => [ 'Content-Type: text/plain; charset=UTF-8' ],
+				'subject' => $subject,
+				'body'    => $html ? self::html( $body, $subject ) : $body,
+				'text'    => $body,
+				'headers' => [ 'Content-Type: ' . ( $html ? 'text/html' : 'text/plain' ) . '; charset=UTF-8' ],
 			]
 		);
-		return (bool) wp_mail( $args['to'], $args['subject'], $args['body'], $args['headers'] );
+
+		// Plain-text alternative for clients that don't show HTML (and for spam filters).
+		$alt = static function ( $phpmailer ) use ( $args ): void {
+			if ( 'text/html' === $phpmailer->ContentType ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHPMailer property.
+				$phpmailer->AltBody = (string) $args['text']; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHPMailer property.
+			}
+		};
+		add_action( 'phpmailer_init', $alt );
+		try {
+			return (bool) wp_mail( $args['to'], $args['subject'], $args['body'], $args['headers'] );
+		} finally {
+			remove_action( 'phpmailer_init', $alt );
+		}
+	}
+
+	/**
+	 * Wrap a plain-text email in a simple HTML layout: paragraphs, line breaks and
+	 * clickable links. All text is escaped (names and answers come from visitors).
+	 */
+	public static function html( string $text, string $title = '' ): string {
+		$paragraphs = preg_split( "/\n{2,}/", trim( $text ) ) ?: [];
+		$body       = '';
+		foreach ( $paragraphs as $p ) {
+			$body .= '<p style="margin:0 0 16px">' . nl2br( self::linkify( esc_html( $p ) ), false ) . "</p>\n";
+		}
+		$site   = esc_html( self::site_name() );
+		$accent = esc_attr( (string) apply_filters( 'serv_mail_accent_color', '#2271b1' ) );
+		$title  = esc_html( $title );
+
+		return <<<HTML
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{$title}</title>
+</head>
+<body style="margin:0;padding:0;background:#f3f4f6">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f3f4f6">
+<tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border-radius:8px;border-top:4px solid {$accent}">
+<tr><td style="padding:20px 28px 0;font:600 14px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#6b7280;text-transform:uppercase;letter-spacing:.05em">{$site}</td></tr>
+<tr><td style="padding:16px 28px 12px;font:15px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1f2937">
+{$body}</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>
+HTML;
+	}
+
+	/** Turn URLs in already-escaped text into links. */
+	private static function linkify( string $escaped ): string {
+		$accent = esc_attr( (string) apply_filters( 'serv_mail_accent_color', '#2271b1' ) );
+		return preg_replace_callback(
+			'~https?://[^\s<]+~i',
+			static function ( array $m ) use ( $accent ): string {
+				$url   = $m[0];
+				$trail = '';
+				// Punctuation right after a URL ends the sentence, not the URL.
+				while ( '' !== $url && str_contains( '.,;:!?)', substr( $url, -1 ) ) ) {
+					$trail = substr( $url, -1 ) . $trail;
+					$url   = substr( $url, 0, -1 );
+				}
+				return '<a href="' . $url . '" style="color:' . $accent . ';word-break:break-all">' . $url . '</a>' . $trail;
+			},
+			$escaped
+		) ?? $escaped;
 	}
 
 	private static function title( int $event_id ): string {

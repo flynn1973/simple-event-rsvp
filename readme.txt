@@ -70,7 +70,10 @@ the site language. "Save and send test to me" sends a sample to your own address
 * serv_auto_insert (bool)       – auto-append form to single event pages
 * serv_capability (string)      – capability for the admin screen, default edit_tribe_events
 * serv_csv_delimiter (string)   – default ','; use ';' for German-locale Excel
-* serv_mail (array)             – filter to, subject, body, headers of every email
+* serv_mail (array)             – filter to, subject, body (HTML), text (plain-text
+                                  version), headers of every email
+* serv_html_mail (bool)         – default true; false sends plain-text emails as before
+* serv_mail_accent_color (string) – color of the top bar and links, default #2271b1
 
 == Notes ==
 

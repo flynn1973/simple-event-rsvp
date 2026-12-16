@@ -87,6 +87,18 @@ function delete_option( string $key ): bool {
 function number_format_i18n( float $n, int $decimals = 0 ): string {
 	return number_format( $n, $decimals, ',', '.' ); // German style, so tests see the locale applied.
 }
+function esc_html( string $s ): string {
+	return htmlspecialchars( $s, ENT_QUOTES, 'UTF-8' );
+}
+function esc_attr( string $s ): string {
+	return htmlspecialchars( $s, ENT_QUOTES, 'UTF-8' );
+}
+function get_bloginfo( string $show = '' ): string {
+	return 'Example & Co';
+}
+function wp_specialchars_decode( string $s, int $flags = ENT_NOQUOTES ): string {
+	return htmlspecialchars_decode( $s, $flags );
+}
 function sanitize_text_field( string $s ): string {
 	return trim( preg_replace( '/[\r\n\t ]+/', ' ', strip_tags( $s ) ) ?? '' );
 }
