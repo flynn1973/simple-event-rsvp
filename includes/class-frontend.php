@@ -23,7 +23,7 @@ final class Frontend {
 		add_shortcode( 'event_rsvp', [ $this, 'shortcode' ] );
 		add_action( 'tribe_events_single_event_after_the_meta', [ $this, 'price_after_details' ], 9 ); // Before the form.
 		add_action( 'tribe_events_single_event_after_the_meta', [ $this, 'auto_render' ] );
-		add_filter( 'the_content', [ $this, 'append_to_block_events' ], 20 );
+		add_filter( 'the_content', [ $this, 'append_to_content' ], 20 );
 		add_action( 'tribe_template_after_include:events/single-event/content', [ $this, 'after_tec_block_content' ], 10, 3 );
 		add_action( 'wp_enqueue_scripts', [ $this, 'register_assets' ] );
 		add_action( 'template_redirect', [ $this, 'maybe_nocache' ], 0 );
@@ -192,13 +192,20 @@ final class Frontend {
 		}
 	}
 
-	/** Block-editor events don't fire the classic template hook, so append to the content. */
-	public function append_to_block_events( string $content ): string {
+	/**
+	 * Append the price and form to the event content when TEC's classic template won't
+	 * show them: block-editor events, which don't fire the classic template hook, and
+	 * classic events whose content the theme shows without TEC's event template (older
+	 * TEC versions on block themes do that). Inside TEC's classic template,
+	 * tribe_events_single_event_before_the_content has fired and the form follows the
+	 * event details instead.
+	 */
+	public function append_to_content( string $content ): string {
 		if ( ! is_singular( EventSettings::POST_TYPE ) || ! in_the_loop() || ! is_main_query() ) {
 			return $content;
 		}
 		$post = get_post();
-		if ( ! $post || ! has_blocks( $post ) ) {
+		if ( ! $post || ( ! has_blocks( $post ) && did_action( 'tribe_events_single_event_before_the_content' ) ) ) {
 			return $content;
 		}
 		$content .= $this->price_html( $post->ID );
