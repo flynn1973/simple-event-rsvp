@@ -21,6 +21,11 @@ while read -r kind url id; do
 		ok "$kind: event page shows the RSVP form exactly once"
 	else
 		fail "$kind: event page shows the RSVP form $count times (expected 1) - $url"
+		# Evidence for debugging: which TEC template rendered the page, and any RSVP markup.
+		echo "        body classes: $(grep -oP '<body[^>]*class="\K[^"]+' <<<"$html" | head -1)"
+		echo "        RSVP markup:  $(grep -o 'serv-rsvp[a-z_-]*' <<<"$html" | sort | uniq -c | tr '\n' ' ')"
+		echo "        TEC markers:  $(grep -oE 'tribe-events-single[a-z_-]*|tribe-blocks-editor|tribe-block[a-z_-]*|tec-events-single[a-z_-]*' <<<"$html" | sort -u | head -12 | tr '\n' ' ')"
+		echo "        content:      $(grep -c 'made with the block editor' <<<"$html") occurrence(s) of the event text"
 	fi
 	if [ -z "$first_url" ] && [ "$count" -ge 1 ]; then
 		first_url=$url
