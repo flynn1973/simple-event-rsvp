@@ -70,7 +70,10 @@ final class Mailer {
 				'subject' => __( '[{site}] {event}: {action} – {name}', 'simple-event-rsvp' ),
 				'body'    => __( "{event} ({date}): {action}\n\nName: {name}\nEmail: {email}\nStatus: {status}\nNumber of people: {people}\n{details}\n{totals}\n\nAttendee list:\n{admin_link}", 'simple-event-rsvp' ),
 			],
-			default     => [ 'subject' => '', 'body' => '' ],
+			default     => [
+				'subject' => '',
+				'body'    => '',
+			],
 		};
 	}
 
@@ -93,21 +96,21 @@ final class Mailer {
 	/** @return array<string,string> placeholder => description */
 	public static function placeholder_help(): array {
 		return [
-			'{name}'        => __( 'Attendee name', 'simple-event-rsvp' ),
-			'{email}'       => __( 'Attendee email', 'simple-event-rsvp' ),
-			'{people}'      => __( 'Number of people', 'simple-event-rsvp' ),
-			'{status}'      => __( 'Registration status', 'simple-event-rsvp' ),
-			'{details}'     => __( 'Answers to the extra fields, one per line', 'simple-event-rsvp' ),
-			'{event}'       => __( 'Event title', 'simple-event-rsvp' ),
-			'{date}'        => __( 'Event date and time', 'simple-event-rsvp' ),
-			'{event_link}'  => __( 'Event page', 'simple-event-rsvp' ),
-			'{manage_link}' => __( 'Personal link to view or change the registration', 'simple-event-rsvp' ),
-			'{cancel_link}' => __( 'Personal link to cancel the registration', 'simple-event-rsvp' ),
-			'{site}'        => __( 'Site name', 'simple-event-rsvp' ),
+			'{name}'         => __( 'Attendee name', 'simple-event-rsvp' ),
+			'{email}'        => __( 'Attendee email', 'simple-event-rsvp' ),
+			'{people}'       => __( 'Number of people', 'simple-event-rsvp' ),
+			'{status}'       => __( 'Registration status', 'simple-event-rsvp' ),
+			'{details}'      => __( 'Answers to the extra fields, one per line', 'simple-event-rsvp' ),
+			'{event}'        => __( 'Event title', 'simple-event-rsvp' ),
+			'{date}'         => __( 'Event date and time', 'simple-event-rsvp' ),
+			'{event_link}'   => __( 'Event page', 'simple-event-rsvp' ),
+			'{manage_link}'  => __( 'Personal link to view or change the registration', 'simple-event-rsvp' ),
+			'{cancel_link}'  => __( 'Personal link to cancel the registration', 'simple-event-rsvp' ),
+			'{site}'         => __( 'Site name', 'simple-event-rsvp' ),
 			'{confirm_link}' => __( 'Confirmation email only: link to confirm the registration', 'simple-event-rsvp' ),
-			'{action}'      => __( 'Organizer email only: what happened', 'simple-event-rsvp' ),
-			'{totals}'      => __( 'Organizer email only: current totals', 'simple-event-rsvp' ),
-			'{admin_link}'  => __( 'Organizer email only: link to the attendee list', 'simple-event-rsvp' ),
+			'{action}'       => __( 'Organizer email only: what happened', 'simple-event-rsvp' ),
+			'{totals}'       => __( 'Organizer email only: current totals', 'simple-event-rsvp' ),
+			'{admin_link}'   => __( 'Organizer email only: link to the attendee list', 'simple-event-rsvp' ),
 		];
 	}
 
@@ -123,7 +126,13 @@ final class Mailer {
 
 	/** Link to the "cancel your registration" confirmation box on the event page. */
 	public static function cancel_url( array $a ): string {
-		return add_query_arg( [ 'serv_manage' => $a['token'], 'serv_cancel' => '1' ], (string) get_permalink( $a['event_id'] ) ) . '#serv-rsvp';
+		return add_query_arg(
+			[
+				'serv_manage' => $a['token'],
+				'serv_cancel' => '1',
+			],
+			(string) get_permalink( $a['event_id'] )
+		) . '#serv-rsvp';
 	}
 
 	/** Link to the "confirm your registration" box on the event page. */
@@ -152,8 +161,8 @@ final class Mailer {
 		self::in_site_locale( static fn() => self::send_template( 'promoted', $a['email'], $a ) );
 	}
 
-	public static function promoted_many( array $list ): void {
-		foreach ( $list as $a ) {
+	public static function promoted_many( array $attendees ): void {
+		foreach ( $attendees as $a ) {
 			self::promoted( $a );
 			self::organizer( $a, 'promoted' );
 		}
@@ -220,9 +229,9 @@ final class Mailer {
 			static function () use ( $key, $to, $template ) {
 				$sample = self::sample_attendee( $to );
 				$extra  = [
-					'{action}'     => __( 'new registration', 'simple-event-rsvp' ),
+					'{action}'       => __( 'new registration', 'simple-event-rsvp' ),
 					/* translators: 1: going, 2: capacity, 3: waitlist */
-					'{totals}'     => sprintf( __( 'Totals: %1$d going (capacity %2$s), %3$d on the waitlist.', 'simple-event-rsvp' ), 12, '50', 0 ),
+					'{totals}'       => sprintf( __( 'Totals: %1$d going (capacity %2$s), %3$d on the waitlist.', 'simple-event-rsvp' ), 12, '50', 0 ),
 					'{admin_link}'   => Admin::page_url( $sample['event_id'] ),
 					'{confirm_link}' => home_url( '/' ),
 				];
@@ -290,11 +299,11 @@ final class Mailer {
 	}
 
 	/** Run $fn with the site language active (emails and their defaults). */
-	public static function in_site_locale( callable $fn ): mixed {
+	public static function in_site_locale( callable $callback ): mixed {
 		$site     = get_locale();
 		$switched = determine_locale() !== $site && switch_to_locale( $site );
 		try {
-			return $fn();
+			return $callback();
 		} finally {
 			if ( $switched ) {
 				restore_previous_locale();

@@ -1,7 +1,7 @@
 <?php
 /**
  * A small mysqli-based stand-in for WordPress's $wpdb, enough for SimpleEventRSVP\DB.
- * prepare() follows WordPress: %d, %f and %s (quoted and escaped), in order.
+ * prepare() follows WordPress: %d, %f, %s (quoted and escaped) and %i (identifier), in order.
  *
  * Connection from the environment:
  *   SERV_TEST_DB_HOST (default 127.0.0.1), SERV_TEST_DB_PORT (3306),
@@ -47,12 +47,13 @@ final class Test_WPDB {
 		}
 		$i = 0;
 		return (string) preg_replace_callback(
-			'/%[dfs]/',
+			'/%[dfsi]/',
 			function ( array $m ) use ( &$i, $args ): string {
 				$v = $args[ $i++ ] ?? '';
 				return match ( $m[0] ) {
 					'%d' => (string) (int) $v,
 					'%f' => (string) (float) $v,
+					'%i' => '`' . str_replace( '`', '``', (string) $v ) . '`',
 					default => "'" . $this->db->real_escape_string( (string) $v ) . "'",
 				};
 			},

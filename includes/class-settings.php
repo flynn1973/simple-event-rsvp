@@ -47,7 +47,13 @@ final class Settings {
 	}
 
 	public static function page_url( array $extra = [] ): string {
-		return add_query_arg( [ 'post_type' => EventSettings::POST_TYPE, 'page' => self::SLUG ] + $extra, admin_url( 'edit.php' ) );
+		return add_query_arg(
+			[
+				'post_type' => EventSettings::POST_TYPE,
+				'page'      => self::SLUG,
+			] + $extra,
+			admin_url( 'edit.php' )
+		);
 	}
 
 	public static function menu(): void {

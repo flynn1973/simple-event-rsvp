@@ -18,9 +18,9 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Broadcast {
 
-	public const HOOK        = 'serv_send_batch';
-	public const GROUP       = 'simple-event-rsvp';
-	public const JOB_PREFIX  = 'serv_mail_job_';
+	public const HOOK         = 'serv_send_batch';
+	public const GROUP        = 'simple-event-rsvp';
+	public const JOB_PREFIX   = 'serv_mail_job_';
 	private const RUN_SECONDS = 20;
 
 	public static function boot(): void {
@@ -147,9 +147,16 @@ final class Broadcast {
 	/** Update this job's entry in the event's message log (found by its job id). */
 	private static function update_log( string $job, array $j, bool $done ): void {
 		$event_id = (int) $j['event_id'];
-		foreach ( (array) get_post_meta( $event_id, '_serv_mail_log' ) as $old ) {
+		foreach ( (array) get_post_meta( $event_id, '_serv_mail_log', false ) as $old ) {
 			if ( is_array( $old ) && ( $old['job'] ?? '' ) === $job ) {
-				$new = array_merge( $old, [ 'sent' => (int) $j['sent'], 'failed' => (int) $j['failed'], 'done' => $done ] );
+				$new = array_merge(
+					$old,
+					[
+						'sent'   => (int) $j['sent'],
+						'failed' => (int) $j['failed'],
+						'done'   => $done,
+					]
+				);
 				update_post_meta( $event_id, '_serv_mail_log', $new, $old );
 				return;
 			}

@@ -15,7 +15,13 @@ final class Attendees_Table extends \WP_List_Table {
 
 	public function __construct( int $event_id ) {
 		$this->event_id = $event_id;
-		parent::__construct( [ 'singular' => 'serv_attendee', 'plural' => 'serv_attendees', 'ajax' => false ] );
+		parent::__construct(
+			[
+				'singular' => 'serv_attendee',
+				'plural'   => 'serv_attendees',
+				'ajax'     => false,
+			]
+		);
 	}
 
 	public function get_columns(): array {
@@ -63,9 +69,9 @@ final class Attendees_Table extends \WP_List_Table {
 			'waitlist'  => [ __( 'Waitlist', 'simple-event-rsvp' ), $c['waitlist_rsvps'] ],
 			'not_going' => [ DB::status_label( 'not_going' ), $c['not_going'] ],
 		];
-		$out = [];
+		$out     = [];
 		foreach ( $views as $key => [ $label, $count ] ) {
-			$url             = Admin::page_url( $this->event_id, $key ? [ 'status' => $key ] : [] );
+			$url                  = Admin::page_url( $this->event_id, $key ? [ 'status' => $key ] : [] );
 			$out[ $key ?: 'all' ] = sprintf(
 				'<a href="%s"%s>%s <span class="count">(%d)</span></a>',
 				esc_url( $url ),
@@ -95,7 +101,12 @@ final class Attendees_Table extends \WP_List_Table {
 		// phpcs:enable
 		$this->items           = $result['rows'];
 		$this->_column_headers = [ $this->get_columns(), [], $this->get_sortable_columns(), 'name' ];
-		$this->set_pagination_args( [ 'total_items' => $result['total'], 'per_page' => $per ] );
+		$this->set_pagination_args(
+			[
+				'total_items' => $result['total'],
+				'per_page'    => $per,
+			]
+		);
 	}
 
 	public function no_items(): void {
@@ -112,8 +123,14 @@ final class Attendees_Table extends \WP_List_Table {
 			if ( $action === $item['status'] ) {
 				continue;
 			}
-			$url = wp_nonce_url(
-				Admin::page_url( $this->event_id, [ 'serv_action' => $action, 'attendee' => $item['id'] ] ),
+			$url                = wp_nonce_url(
+				Admin::page_url(
+					$this->event_id,
+					[
+						'serv_action' => $action,
+						'attendee'    => $item['id'],
+					]
+				),
 				'serv_row_' . $item['id']
 			);
 			$extra              = 'delete' === $action ? ' class="submitdelete" onclick="return confirm(\'' . esc_js( __( 'Delete this RSVP?', 'simple-event-rsvp' ) ) . '\')"' : '';

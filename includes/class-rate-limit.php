@@ -46,7 +46,10 @@ final class RateLimit {
 		$now    = time();
 		$data   = get_transient( $key );
 		if ( ! is_array( $data ) || $now - (int) ( $data['start'] ?? 0 ) >= $window ) {
-			$data = [ 'start' => $now, 'count' => 0 ];
+			$data = [
+				'start' => $now,
+				'count' => 0,
+			];
 		}
 		if ( (int) $data['count'] >= $s['max'] ) {
 			return false;

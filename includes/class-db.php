@@ -52,7 +52,7 @@ final class DB {
 
 	public static function maybe_upgrade(): void {
 		$installed = get_option( 'serv_db_version' );
-		if ( $installed === DB_VERSION ) {
+		if ( DB_VERSION === $installed ) {
 			return;
 		}
 		if ( '1' === $installed ) {
@@ -164,7 +164,7 @@ final class DB {
 	public static function get( int $id ): ?array {
 		global $wpdb;
 		$t   = self::table();
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t} WHERE id = %d", $id ), ARRAY_A );
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $t, $id ), ARRAY_A );
 		return $row ? self::hydrate( $row ) : null;
 	}
 
@@ -174,14 +174,14 @@ final class DB {
 		}
 		global $wpdb;
 		$t   = self::table();
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t} WHERE token = %s", strtolower( $token ) ), ARRAY_A );
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE token = %s', $t, strtolower( $token ) ), ARRAY_A );
 		return $row ? self::hydrate( $row ) : null;
 	}
 
 	public static function find_by_email( int $event_id, string $email ): ?array {
 		global $wpdb;
 		$t   = self::table();
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t} WHERE event_id = %d AND email = %s ORDER BY id ASC LIMIT 1", $event_id, $email ), ARRAY_A );
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE event_id = %d AND email = %s ORDER BY id ASC LIMIT 1', $t, $event_id, $email ), ARRAY_A );
 		return $row ? self::hydrate( $row ) : null;
 	}
 
@@ -190,7 +190,7 @@ final class DB {
 		global $wpdb;
 		$t = self::table();
 		return (int) $wpdb->get_var(
-			$wpdb->prepare( "SELECT COALESCE(SUM(quantity),0) FROM {$t} WHERE event_id = %d AND status = 'going' AND id <> %d", $event_id, $exclude_id )
+			$wpdb->prepare( "SELECT COALESCE(SUM(quantity),0) FROM %i WHERE event_id = %d AND status = 'going' AND id <> %d", $t, $event_id, $exclude_id )
 		);
 	}
 
@@ -202,8 +202,8 @@ final class DB {
 	public static function waiting_ahead( int $event_id, int $capacity, ?array $before = null, int $exclude_id = 0 ): int {
 		global $wpdb;
 		$t      = self::table();
-		$sql    = "SELECT COUNT(*) FROM {$t} WHERE event_id = %d AND status = 'waitlist' AND id <> %d AND quantity <= %d";
-		$params = [ $event_id, $exclude_id, $capacity ];
+		$sql    = "SELECT COUNT(*) FROM %i WHERE event_id = %d AND status = 'waitlist' AND id <> %d AND quantity <= %d";
+		$params = [ $t, $event_id, $exclude_id, $capacity ];
 		if ( $before ) {
 			$pos      = (string) ( $before['queued_at'] ?? '' ) !== '' ? (string) $before['queued_at'] : (string) $before['created_at'];
 			$sql     .= ' AND ( COALESCE(queued_at, created_at) < %s OR ( COALESCE(queued_at, created_at) = %s AND id < %d ) )';
@@ -223,10 +223,16 @@ final class DB {
 		global $wpdb;
 		$t    = self::table();
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( "SELECT status, COUNT(*) AS n, COALESCE(SUM(quantity),0) AS q FROM {$t} WHERE event_id = %d GROUP BY status", $event_id ),
+			$wpdb->prepare( 'SELECT status, COUNT(*) AS n, COALESCE(SUM(quantity),0) AS q FROM %i WHERE event_id = %d GROUP BY status', $t, $event_id ),
 			ARRAY_A
 		);
-		$out = [ 'going' => 0, 'going_rsvps' => 0, 'waitlist' => 0, 'waitlist_rsvps' => 0, 'not_going' => 0 ];
+		$out  = [
+			'going'          => 0,
+			'going_rsvps'    => 0,
+			'waitlist'       => 0,
+			'waitlist_rsvps' => 0,
+			'not_going'      => 0,
+		];
 		foreach ( $rows as $r ) {
 			if ( 'going' === $r['status'] ) {
 				$out['going']       = (int) $r['q'];
@@ -295,7 +301,7 @@ final class DB {
 		$t = self::table();
 		return array_map(
 			[ self::class, 'hydrate' ],
-			$wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE event_id = %d AND status = 'waitlist' ORDER BY COALESCE(queued_at, created_at) ASC, id ASC", $event_id ), ARRAY_A )
+			$wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE event_id = %d AND status = 'waitlist' ORDER BY COALESCE(queued_at, created_at) ASC, id ASC", $t, $event_id ), ARRAY_A )
 		);
 	}
 
@@ -304,7 +310,7 @@ final class DB {
 		$t = self::table();
 		return array_map(
 			[ self::class, 'hydrate' ],
-			$wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE event_id = %d ORDER BY FIELD(status,'going','waitlist','not_going'), COALESCE(queued_at, created_at) ASC, id ASC", $event_id ), ARRAY_A )
+			$wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE event_id = %d ORDER BY FIELD(status,'going','waitlist','not_going'), COALESCE(queued_at, created_at) ASC, id ASC", $t, $event_id ), ARRAY_A )
 		);
 	}
 
@@ -313,7 +319,7 @@ final class DB {
 		$t = self::table();
 		return array_map(
 			[ self::class, 'hydrate' ],
-			$wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE email = %s ORDER BY id ASC LIMIT %d OFFSET %d", $email, $limit, $offset ), ARRAY_A )
+			$wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE email = %s ORDER BY id ASC LIMIT %d OFFSET %d', $t, $email, $limit, $offset ), ARRAY_A )
 		);
 	}
 
@@ -345,13 +351,20 @@ final class DB {
 		$per     = max( 1, (int) ( $args['per_page'] ?? 50 ) );
 		$offset  = max( 0, (int) ( $args['offset'] ?? 0 ) );
 
-		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t} WHERE {$sql_w}", ...$params ) );
+		// $sql_w only joins the fixed conditions above (values go to prepare() as $params);
+		// $order is the literal ASC or DESC. PHPCS cannot see that through the variables.
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders
+		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE {$sql_w}", ...array_merge( [ $t ], $params ) ) );
 		$rows  = $wpdb->get_results(
-			$wpdb->prepare( "SELECT * FROM {$t} WHERE {$sql_w} ORDER BY {$orderby} {$order}, id ASC LIMIT %d OFFSET %d", ...array_merge( $params, [ $per, $offset ] ) ),
+			$wpdb->prepare( "SELECT * FROM %i WHERE {$sql_w} ORDER BY %i {$order}, id ASC LIMIT %d OFFSET %d", ...array_merge( [ $t ], $params, [ $orderby, $per, $offset ] ) ),
 			ARRAY_A
 		);
+		// phpcs:enable
 
-		return [ 'rows' => array_map( [ self::class, 'hydrate' ], $rows ), 'total' => $total ];
+		return [
+			'rows'  => array_map( [ self::class, 'hydrate' ], $rows ),
+			'total' => $total,
+		];
 	}
 
 	private static function hydrate( array $row ): array {

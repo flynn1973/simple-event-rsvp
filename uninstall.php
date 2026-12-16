@@ -38,7 +38,13 @@ function serv_uninstall_site(): void {
 }
 
 if ( is_multisite() ) {
-	foreach ( get_sites( [ 'fields' => 'ids', 'number' => 0 ] ) as $serv_site_id ) {
+	$serv_site_ids = get_sites(
+		[
+			'fields' => 'ids',
+			'number' => 0,
+		]
+	);
+	foreach ( $serv_site_ids as $serv_site_id ) {
 		switch_to_blog( (int) $serv_site_id );
 		serv_uninstall_site();
 		restore_current_blog();

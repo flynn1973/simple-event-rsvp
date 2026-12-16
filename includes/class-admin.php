@@ -36,7 +36,10 @@ final class Admin {
 	}
 
 	public static function page_url( int $event_id = 0, array $extra = [] ): string {
-		$args = [ 'post_type' => EventSettings::POST_TYPE, 'page' => self::SLUG ];
+		$args = [
+			'post_type' => EventSettings::POST_TYPE,
+			'page'      => self::SLUG,
+		];
 		if ( $event_id ) {
 			$args['event'] = $event_id;
 		}
@@ -68,7 +71,14 @@ final class Admin {
 	public function load_page(): void {
 		require_once __DIR__ . '/class-attendees-table.php';
 		$this->handle_actions();
-		add_screen_option( 'per_page', [ 'label' => __( 'Attendees per page', 'simple-event-rsvp' ), 'default' => 50, 'option' => 'serv_attendees_per_page' ] );
+		add_screen_option(
+			'per_page',
+			[
+				'label'   => __( 'Attendees per page', 'simple-event-rsvp' ),
+				'default' => 50,
+				'option'  => 'serv_attendees_per_page',
+			]
+		);
 		add_filter( 'set_screen_option_serv_attendees_per_page', static fn( $keep, $option, $value ) => (int) $value, 10, 3 );
 	}
 
@@ -138,7 +148,18 @@ final class Admin {
 		Mailer::promoted_many( array_merge( $manual, $promoted ) );
 
 		$status = sanitize_key( $_REQUEST['status'] ?? '' );
-		wp_safe_redirect( self::page_url( $event_id, array_filter( [ 'status' => $status, 'serv_done' => $done, 'serv_promoted' => count( $promoted ) ] ) ) );
+		wp_safe_redirect(
+			self::page_url(
+				$event_id,
+				array_filter(
+					[
+						'status'        => $status,
+						'serv_done'     => $done,
+						'serv_promoted' => count( $promoted ),
+					]
+				)
+			)
+		);
 		exit;
 	}
 
@@ -151,8 +172,14 @@ final class Admin {
 				'numberposts'                  => (int) apply_filters( 'serv_admin_events_limit', 500 ),
 				'tribe_suppress_query_filters' => true,
 				'meta_query'                   => [ // phpcs:ignore WordPress.DB.SlowDBQuery
-					'enabled' => [ 'key' => '_serv_enabled', 'value' => '1' ],
-					'start'   => [ 'key' => '_EventStartDate', 'compare' => 'EXISTS' ],
+					'enabled' => [
+			'key'   => '_serv_enabled',
+			'value' => '1',
+					],
+					'start'   => [
+					'key'     => '_EventStartDate',
+					'compare' => 'EXISTS',
+					],
 				],
 				'orderby'                      => [ 'start' => 'DESC' ],
 			]
@@ -295,7 +322,7 @@ final class Admin {
 			'waitlist'  => [ __( 'Waitlist', 'simple-event-rsvp' ), $c['waitlist_rsvps'], true ],
 			'not_going' => [ DB::status_label( 'not_going' ), $c['not_going'], false ],
 		];
-		$log = array_reverse( (array) get_post_meta( $event_id, '_serv_mail_log' ) );
+		$log    = array_reverse( (array) get_post_meta( $event_id, '_serv_mail_log', false ) );
 		?>
 		<h2 id="serv-email"><?php esc_html_e( 'Email attendees', 'simple-event-rsvp' ); ?></h2>
 		<p class="description"><?php esc_html_e( 'Send a message to everyone in the selected groups, for example when the event is cancelled, moved or changed. Each attendee gets their own email; addresses are never shown to other attendees.', 'simple-event-rsvp' ); ?></p>
@@ -412,7 +439,7 @@ final class Admin {
 				'email'    => $me->user_email,
 				'token'    => str_repeat( '0', 32 ),
 			];
-			$ok = Mailer::broadcast( $sample, '[TEST] ' . $subject, $message );
+			$ok     = Mailer::broadcast( $sample, '[TEST] ' . $subject, $message );
 			$back( [ 'serv_test' => $ok ? '1' : '0' ] );
 		}
 
@@ -427,7 +454,14 @@ final class Admin {
 			$closed = true;
 		}
 
-		$back( array_filter( [ 'serv_queued' => $queued, 'serv_closed' => $closed ? 1 : 0 ] ) );
+		$back(
+			array_filter(
+				[
+					'serv_queued' => $queued,
+					'serv_closed' => $closed ? 1 : 0,
+				]
+			)
+		);
 	}
 
 	public function export(): void {
@@ -455,6 +489,8 @@ final class Admin {
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
 
+		// Streamed straight to the browser: WP_Filesystem does not apply to php://output.
+		// phpcs:disable WordPress.WP.AlternativeFunctions
 		$out = fopen( 'php://output', 'w' );
 		fwrite( $out, "\xEF\xBB\xBF" ); // UTF-8 BOM so Excel shows umlauts correctly.
 		$header = array_merge(
@@ -477,6 +513,7 @@ final class Admin {
 			fputcsv( $out, array_map( [ self::class, 'cell' ], $line ), $delim, '"', '' );
 		}
 		fclose( $out );
+		// phpcs:enable WordPress.WP.AlternativeFunctions
 		exit;
 	}
 

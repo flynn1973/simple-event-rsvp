@@ -80,8 +80,5 @@ jobs:
           sudo apt-get install -y -qq gettext > /dev/null
           for f in languages/*.po; do msgfmt -c -o /dev/null "$f"; done
 
-      # Not yet checked against the code (PHPCS couldn't run where this was set up):
-      # reports problems without failing the build until the rules are tuned.
       - name: PHPCS (WordPress coding standards)
         run: composer phpcs
-        continue-on-error: true

@@ -25,7 +25,11 @@ final class Frontend {
 		add_action( 'wp_head', [ $this, 'maybe_referrer_meta' ], 1 );
 		add_action( 'rest_api_init', [ $this, 'register_rest' ] );
 
-		foreach ( [ 'serv_rsvp' => 'handle_submit', 'serv_update' => 'handle_update', 'serv_confirm' => 'handle_confirm' ] as $action => $method ) {
+		foreach ( [
+			'serv_rsvp'    => 'handle_submit',
+			'serv_update'  => 'handle_update',
+			'serv_confirm' => 'handle_confirm',
+		] as $action => $method ) {
 			add_action( 'admin_post_' . $action, [ $this, $method ] );
 			add_action( 'admin_post_nopriv_' . $action, [ $this, $method ] );
 		}
@@ -33,7 +37,16 @@ final class Frontend {
 
 	public function register_assets(): void {
 		wp_register_style( 'serv-rsvp', plugins_url( 'assets/rsvp.css', FILE ), [], VERSION );
-		wp_register_script( 'serv-rsvp', plugins_url( 'assets/rsvp.js', FILE ), [], VERSION, [ 'in_footer' => true, 'strategy' => 'defer' ] );
+		wp_register_script(
+			'serv-rsvp',
+			plugins_url( 'assets/rsvp.js', FILE ),
+			[],
+			VERSION,
+			[
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			]
+		);
 	}
 
 	/*
@@ -58,9 +71,9 @@ final class Frontend {
 
 	private static function send_nocache(): void {
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
-			define( 'DONOTCACHEPAGE', true ); // WP Rocket, W3 Total Cache, WP Super Cache, WP Fastest Cache, Cache Enabler, ...
+			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- shared flag read by WP Rocket, W3 Total Cache, WP Super Cache, WP Fastest Cache, Cache Enabler, ...
 		}
-		do_action( 'litespeed_control_set_nocache', 'simple-event-rsvp personal page' ); // LiteSpeed Cache.
+		do_action( 'litespeed_control_set_nocache', 'simple-event-rsvp personal page' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's own hook.
 		if ( ! headers_sent() ) {
 			nocache_headers();
 			header( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0, private' );
@@ -213,24 +226,24 @@ final class Frontend {
 	}
 
 	private function render_message(): void {
-		$code = isset( $_GET['serv_msg'] ) ? sanitize_key( $_GET['serv_msg'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		$code     = isset( $_GET['serv_msg'] ) ? sanitize_key( $_GET['serv_msg'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		$messages = [
-			'going'     => [ 'ok', __( "You're in! A confirmation email is on its way.", 'simple-event-rsvp' ) ],
-			'waitlist'  => [ 'ok', __( "The event is full, so you've been added to the waitlist. We'll email you if a spot opens up.", 'simple-event-rsvp' ) ],
-			'updated'   => [ 'ok', __( 'Your registration has been updated.', 'simple-event-rsvp' ) ],
-			'cancelled' => [ 'ok', __( 'Your registration has been cancelled. A confirmation email is on its way.', 'simple-event-rsvp' ) ],
-			'received'  => [ 'ok', __( 'Thanks, your registration has been received.', 'simple-event-rsvp' ) ],
-			'checkemail' => [ 'ok', __( "Almost done! Please check your inbox: we've sent you an email with a link to confirm your registration. If you are already registered, the email contains your registration details instead.", 'simple-event-rsvp' ) ],
+			'going'       => [ 'ok', __( "You're in! A confirmation email is on its way.", 'simple-event-rsvp' ) ],
+			'waitlist'    => [ 'ok', __( "The event is full, so you've been added to the waitlist. We'll email you if a spot opens up.", 'simple-event-rsvp' ) ],
+			'updated'     => [ 'ok', __( 'Your registration has been updated.', 'simple-event-rsvp' ) ],
+			'cancelled'   => [ 'ok', __( 'Your registration has been cancelled. A confirmation email is on its way.', 'simple-event-rsvp' ) ],
+			'received'    => [ 'ok', __( 'Thanks, your registration has been received.', 'simple-event-rsvp' ) ],
+			'checkemail'  => [ 'ok', __( "Almost done! Please check your inbox: we've sent you an email with a link to confirm your registration. If you are already registered, the email contains your registration details instead.", 'simple-event-rsvp' ) ],
 			'linkexpired' => [ 'error', __( 'This confirmation link has expired or has already been used. Please register again.', 'simple-event-rsvp' ) ],
-			'duplicate' => [ 'info', __( "You're already registered for this event. We've emailed you a link to view or cancel your registration.", 'simple-event-rsvp' ) ],
-			'full'      => [ 'error', __( 'Sorry, the event is full.', 'simple-event-rsvp' ) ],
-			'nospace'   => [ 'error', __( "There isn't enough space left to add more people to your registration.", 'simple-event-rsvp' ) ],
-			'missing'   => [ 'error', __( 'Please fill in all required fields with valid values.', 'simple-event-rsvp' ) ],
-			'closed'    => [ 'error', __( 'Registration for this event is closed.', 'simple-event-rsvp' ) ],
-			'expired'   => [ 'error', __( 'Your session expired. Please reload the page and try again.', 'simple-event-rsvp' ) ],
+			'duplicate'   => [ 'info', __( "You're already registered for this event. We've emailed you a link to view or cancel your registration.", 'simple-event-rsvp' ) ],
+			'full'        => [ 'error', __( 'Sorry, the event is full.', 'simple-event-rsvp' ) ],
+			'nospace'     => [ 'error', __( "There isn't enough space left to add more people to your registration.", 'simple-event-rsvp' ) ],
+			'missing'     => [ 'error', __( 'Please fill in all required fields with valid values.', 'simple-event-rsvp' ) ],
+			'closed'      => [ 'error', __( 'Registration for this event is closed.', 'simple-event-rsvp' ) ],
+			'expired'     => [ 'error', __( 'Your session expired. Please reload the page and try again.', 'simple-event-rsvp' ) ],
 			'ratelimited' => [ 'error', __( 'Too many registration attempts from your network. Please try again in a few minutes.', 'simple-event-rsvp' ) ],
-			'busy'      => [ 'error', __( 'We are handling a lot of registrations right now. Please try again in a moment.', 'simple-event-rsvp' ) ],
-			'error'     => [ 'error', __( 'Something went wrong. Please try again.', 'simple-event-rsvp' ) ],
+			'busy'        => [ 'error', __( 'We are handling a lot of registrations right now. Please try again in a moment.', 'simple-event-rsvp' ) ],
+			'error'       => [ 'error', __( 'Something went wrong. Please try again.', 'simple-event-rsvp' ) ],
 		];
 		if ( isset( $messages[ $code ] ) ) {
 			[ $type, $text ] = $messages[ $code ];
@@ -487,6 +500,14 @@ final class Frontend {
 		);
 	}
 
+	/*
+	 * Form handlers. The forms are also shown to visitors who are not logged in and on cached
+	 * pages, so they carry the plugin's own form token (see form_token()) instead of a
+	 * WordPress nonce; every handler checks it with verify_form_token() before changing
+	 * anything. Reading the event/attendee id first is needed to know which token to check.
+	 */
+	// phpcs:disable WordPress.Security.NonceVerification.Missing
+
 	public function handle_submit(): void {
 		$event_id = absint( $_POST['serv_event'] ?? 0 );
 		if ( ! $event_id || EventSettings::POST_TYPE !== get_post_type( $event_id ) || 'publish' !== get_post_status( $event_id ) ) {
@@ -568,7 +589,7 @@ final class Frontend {
 		}
 
 		// Re-apply today's limits: the settings may have changed since the form was sent.
-		$qty = max( 1, min( $s['max_qty'], (int) $p['quantity'] ) );
+		$qty             = max( 1, min( $s['max_qty'], (int) $p['quantity'] ) );
 		[ $msg, $token ] = $this->register( $event_id, (string) $p['name'], (string) $p['email'], $qty, (array) $p['fields'] );
 		if ( 'busy' === $msg ) {
 			$this->back( $retry, 'busy' ); // Keep the pending registration so the visitor can retry.
@@ -597,7 +618,15 @@ final class Frontend {
 				// Registering again after cancelling: reuse the row (and its links).
 				$status = Rsvp::placement( $event_id, $qty, $existing['id'] );
 				if ( '' !== $status ) {
-					DB::update( $existing['id'], [ 'status' => $status, 'quantity' => $qty, 'name' => $name, 'fields' => $fields ] );
+					DB::update(
+						$existing['id'],
+						[
+							'status'   => $status,
+							'quantity' => $qty,
+							'name'     => $name,
+							'fields'   => $fields,
+						]
+					);
 					$attendee = DB::get( $existing['id'] );
 				}
 				$existing = null;
@@ -641,7 +670,7 @@ final class Frontend {
 		if ( current_user_can( Admin::capability() ) ) {
 			return false; // Event managers registering someone by hand.
 		}
-		$o = get_option( RateLimit::OPTION, [] );
+		$o  = get_option( RateLimit::OPTION, [] );
 		$on = ! is_array( $o ) || ! array_key_exists( 'confirm', $o ) || ! empty( $o['confirm'] );
 		return (bool) apply_filters( 'serv_require_confirmation', $on );
 	}
@@ -691,7 +720,13 @@ final class Frontend {
 			if ( ! $going ) {
 				if ( 'not_going' !== $a['status'] ) {
 					$was_going = 'going' === $a['status'];
-					DB::update( $a['id'], [ 'status' => 'not_going', 'quantity' => 0 ] );
+					DB::update(
+						$a['id'],
+						[
+							'status'   => 'not_going',
+							'quantity' => 0,
+						]
+					);
 					$changed = true;
 					if ( $was_going ) {
 						$promoted = Rsvp::promote_waitlist( $event_id );
@@ -710,7 +745,13 @@ final class Frontend {
 					$msg = 'full';
 				} else {
 					$shrunk = 'going' === $a['status'] && $qty < $a['quantity'];
-					DB::update( $a['id'], [ 'status' => $place, 'quantity' => $qty ] );
+					DB::update(
+						$a['id'],
+						[
+							'status'   => $place,
+							'quantity' => $qty,
+						]
+					);
 					$changed = true;
 					if ( $shrunk ) {
 						$promoted = array_merge( $promoted, Rsvp::promote_waitlist( $event_id ) );
@@ -760,6 +801,8 @@ final class Frontend {
 		}
 		return $out;
 	}
+
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 	private function back( string $url, string $msg, string $token = '' ): never {
 		$args = [ 'serv_msg' => $msg ];

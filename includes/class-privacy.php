@@ -39,15 +39,36 @@ final class Privacy {
 		$items = [];
 		foreach ( $rows as $r ) {
 			$data = [
-				[ 'name' => __( 'Event', 'simple-event-rsvp' ), 'value' => get_the_title( $r['event_id'] ) ],
-				[ 'name' => __( 'Name', 'simple-event-rsvp' ), 'value' => $r['name'] ],
-				[ 'name' => __( 'Email', 'simple-event-rsvp' ), 'value' => $r['email'] ],
-				[ 'name' => __( 'Status', 'simple-event-rsvp' ), 'value' => DB::status_label( $r['status'] ) ],
-				[ 'name' => __( 'People', 'simple-event-rsvp' ), 'value' => (string) $r['quantity'] ],
-				[ 'name' => __( 'Registered', 'simple-event-rsvp' ), 'value' => $r['created_at'] . ' UTC' ],
+				[
+					'name'  => __( 'Event', 'simple-event-rsvp' ),
+					'value' => get_the_title( $r['event_id'] ),
+				],
+				[
+					'name'  => __( 'Name', 'simple-event-rsvp' ),
+					'value' => $r['name'],
+				],
+				[
+					'name'  => __( 'Email', 'simple-event-rsvp' ),
+					'value' => $r['email'],
+				],
+				[
+					'name'  => __( 'Status', 'simple-event-rsvp' ),
+					'value' => DB::status_label( $r['status'] ),
+				],
+				[
+					'name'  => __( 'People', 'simple-event-rsvp' ),
+					'value' => (string) $r['quantity'],
+				],
+				[
+					'name'  => __( 'Registered', 'simple-event-rsvp' ),
+					'value' => $r['created_at'] . ' UTC',
+				],
 			];
 			foreach ( $r['fields'] as $label => $value ) {
-				$data[] = [ 'name' => (string) $label, 'value' => (string) $value ];
+				$data[] = [
+					'name'  => (string) $label,
+					'value' => (string) $value,
+				];
 			}
 			$items[] = [
 				'group_id'    => 'serv-rsvp',
@@ -56,10 +77,15 @@ final class Privacy {
 				'data'        => $data,
 			];
 		}
-		return [ 'data' => $items, 'done' => count( $rows ) < self::PAGE ];
+		return [
+			'data' => $items,
+			'done' => count( $rows ) < self::PAGE,
+		];
 	}
 
-	public static function erase( string $email, int|string $page = 1 ): array {
+	// $page is part of the WordPress eraser callback signature; erasure always reads the
+	// first page because the rows of earlier pages have been deleted already.
+	public static function erase( string $email, int|string $page = 1 ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed
 		$rows     = DB::by_email( strtolower( $email ), self::PAGE, 0 ); // Always page 1: rows are deleted as we go.
 		$promoted = [];
 		$by_event = [];
@@ -86,7 +112,12 @@ final class Privacy {
 			}
 		}
 		Mailer::promoted_many( $promoted );
-		return [ 'items_removed' => count( $rows ) > 0, 'items_retained' => false, 'messages' => [], 'done' => count( $rows ) < self::PAGE ];
+		return [
+			'items_removed'  => count( $rows ) > 0,
+			'items_retained' => false,
+			'messages'       => [],
+			'done'           => count( $rows ) < self::PAGE,
+		];
 	}
 
 	public static function policy_text(): void {

@@ -14,7 +14,7 @@ final class EventSettings {
 
 	public static function boot(): void {
 		add_action( 'add_meta_boxes_' . self::POST_TYPE, [ self::class, 'add_meta_box' ] );
-		add_action( 'save_post_' . self::POST_TYPE, [ self::class, 'save' ], 10, 2 );
+		add_action( 'save_post_' . self::POST_TYPE, [ self::class, 'save' ] );
 		add_action( 'before_delete_post', [ self::class, 'on_delete' ] );
 	}
 
@@ -71,12 +71,18 @@ final class EventSettings {
 			}
 			// Answers are stored by label, so labels must be unique: "Phone", "Phone (2)", ...
 			$base = $label;
-			for ( $n = 2; isset( $seen[ strtolower( $label ) ] ); $n++ ) {
-				$label = $base . ' (' . $n . ')';
+			$n    = 1;
+			while ( isset( $seen[ strtolower( $label ) ] ) ) {
+				$label = $base . ' (' . ( ++$n ) . ')';
 			}
 			$seen[ strtolower( $label ) ] = true;
-			$required = in_array( 'required', array_map( 'strtolower', array_slice( $parts, 2 ) ), true );
-			$out[]    = [ 'label' => $label, 'type' => $type, 'options' => $options, 'required' => $required ];
+			$required                     = in_array( 'required', array_map( 'strtolower', array_slice( $parts, 2 ) ), true );
+			$out[]                        = [
+				'label'    => $label,
+				'type'     => $type,
+				'options'  => $options,
+				'required' => $required,
+			];
 		}
 		return $out;
 	}
@@ -182,7 +188,7 @@ final class EventSettings {
 		<?php
 	}
 
-	public static function save( int $post_id, \WP_Post $post ): void {
+	public static function save( int $post_id ): void {
 		if ( ! isset( $_POST['serv_meta_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['serv_meta_nonce'] ) ), 'serv_save_meta' ) ) {
 			return;
 		}
