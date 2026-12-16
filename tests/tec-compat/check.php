@@ -53,7 +53,7 @@ $serv_check( function_exists( 'tribe_get_start_date' ), 'function tribe_get_star
 $tec_dir   = WP_PLUGIN_DIR . '/the-events-calendar';
 $hook_seen = false;
 if ( is_dir( $tec_dir ) ) {
-	$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $tec_dir, FilesystemIterator::SKIP_DIRS ) );
+	$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $tec_dir, FilesystemIterator::SKIP_DOTS ) );
 	foreach ( $it as $file ) {
 		if ( 'php' === $file->getExtension() && str_contains( (string) file_get_contents( $file->getPathname() ), 'tribe_events_single_event_after_the_meta' ) ) {
 			$hook_seen = true;
