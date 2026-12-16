@@ -76,7 +76,11 @@ jobs:
         run: |
           mkdir -p "$WP_DIR/wp-content/plugins/simple-event-rsvp"
           git archive HEAD | tar -x -C "$WP_DIR/wp-content/plugins/simple-event-rsvp"
-          cd "$WP_DIR" && wp plugin activate simple-event-rsvp
+          ls -la "$WP_DIR/wp-content/plugins/simple-event-rsvp"
+          cd "$WP_DIR"
+          wp plugin activate simple-event-rsvp --debug=bootstrap 2>&1 | grep -vE '^Debug \(bootstrap\)' || true
+          wp plugin list --fields=name,status,version
+          wp plugin is-active simple-event-rsvp || { echo "::error::Simple Event RSVP is not active"; exit 1; }
           wp rewrite flush --quiet
 
       - name: Versions
