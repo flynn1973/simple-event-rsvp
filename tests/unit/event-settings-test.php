@@ -10,6 +10,7 @@ namespace SimpleEventRSVP;
 require __DIR__ . '/../lib.php';
 require __DIR__ . '/../stubs.php';
 require __DIR__ . '/../../includes/class-event-settings.php';
+require __DIR__ . '/../../includes/class-rate-limit.php';
 
 test(
 	'field lines are parsed into label, type, options and required',
@@ -51,5 +52,32 @@ test(
 		check_same( 'closed', EventSettings::window_state( 7, $s ) );
 		set_meta( 8, [ '_EventEndDateUTC' => '2000-01-01 00:00:00' ] );
 		check_same( 'closed', EventSettings::window_state( 8, [ 'opens' => '', 'closes' => '' ] ) );
+	}
+);
+
+test(
+	'price input is normalised; empty, zero and junk mean free',
+	static function (): void {
+		check_same( '12.50', EventSettings::parse_price( '12,50' ) );
+		check_same( '12.50', EventSettings::parse_price( '12.5' ) );
+		check_same( '1200.00', EventSettings::parse_price( '1.200' ) );
+		check_same( '1234.56', EventSettings::parse_price( '1.234,56' ) );
+		check_same( '8.00', EventSettings::parse_price( '€ 8' ) );
+		foreach ( [ '', '0', '0,00', '-5', 'abc' ] as $free ) {
+			check_same( '', EventSettings::parse_price( $free ) );
+		}
+	}
+);
+
+test(
+	'price label uses the configured currency and shows free for no price',
+	static function (): void {
+		check_same( 'free', EventSettings::price_label( '' ) );
+		check_same( 'free', EventSettings::price_label( '0' ) );
+		check_same( '12 €', EventSettings::price_label( '12.00' ) );
+		update_option( 'serv_settings', [ 'currency' => 'CHF' ] );
+		check_same( '12,50 CHF', EventSettings::price_label( '12.50' ) );
+		update_option( 'serv_settings', [ 'currency' => '  ' ] );
+		check_same( '€', EventSettings::currency() );
 	}
 );

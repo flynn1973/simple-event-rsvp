@@ -140,6 +140,17 @@ final class Settings {
 				</tr>
 			</table>
 
+			<h2><?php esc_html_e( 'Price', 'simple-event-rsvp' ); ?></h2>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="serv_currency"><?php esc_html_e( 'Currency', 'simple-event-rsvp' ); ?></label></th>
+					<td>
+						<input type="text" id="serv_currency" name="serv_currency" maxlength="10" class="small-text" value="<?php echo esc_attr( EventSettings::currency() ); ?>">
+						<p class="description"><?php esc_html_e( 'Shown after the price of each event, e.g. €, EUR or CHF. Events without a price, or with a price of 0, are shown as free.', 'simple-event-rsvp' ); ?></p>
+					</td>
+				</tr>
+			</table>
+
 			<h2><?php esc_html_e( 'Email templates', 'simple-event-rsvp' ); ?></h2>
 			<p><?php esc_html_e( 'These emails are sent automatically. Leave the default text, or change it to suit your events. Default texts are written in the site language; once you change a text, your version is used.', 'simple-event-rsvp' ); ?></p>
 
@@ -220,6 +231,7 @@ final class Settings {
 		$settings['rate_window'] = min( 1440, max( 1, absint( $_POST['serv_rate_window'] ?? 10 ) ) );
 		$settings['proxy']       = ! empty( $_POST['serv_proxy'] );
 		$settings['confirm']     = ! empty( $_POST['serv_confirm'] );
+		$settings['currency']    = mb_substr( sanitize_text_field( wp_unslash( $_POST['serv_currency'] ?? '' ) ), 0, 10 );
 		update_option( RateLimit::OPTION, $settings, false );
 		delete_option( 'serv_notice_confirm' );
 

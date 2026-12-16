@@ -5,6 +5,7 @@
 	border-radius: 6px;
 }
 .serv-rsvp__title { margin-top: 0; }
+.serv-price,
 .serv-rsvp__spots { font-weight: 600; }
 .serv-rsvp__form input[type="text"],
 .serv-rsvp__form input[type="email"],

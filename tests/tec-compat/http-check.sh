@@ -27,6 +27,19 @@ while read -r kind url id; do
 		echo "        TEC markers:  $(grep -oE 'tribe-events-single[a-z_-]*|tribe-blocks-editor|tribe-block[a-z_-]*|tec-events-single[a-z_-]*' <<<"$html" | sort -u | head -12 | tr '\n' ' ')"
 		echo "        content:      $(grep -c 'made with the block editor' <<<"$html") occurrence(s) of the event text"
 	fi
+	price_count=$(grep -o 'class="serv-price"' <<<"$html" | wc -l)
+	if [ "$price_count" -eq 1 ]; then
+		ok "$kind: event page shows the price exactly once"
+	else
+		fail "$kind: event page shows the price $price_count times (expected 1) - $url"
+	fi
+	price_pos=$(grep -bo 'class="serv-price"' <<<"$html" | head -1 | cut -d: -f1)
+	form_pos=$(grep -bo 'class="serv-rsvp__form"' <<<"$html" | head -1 | cut -d: -f1)
+	if [ -n "$price_pos" ] && [ -n "$form_pos" ] && [ "$price_pos" -lt "$form_pos" ]; then
+		ok "$kind: price comes before the RSVP form"
+	elif [ -n "$price_pos" ] && [ -n "$form_pos" ]; then
+		fail "$kind: price comes after the RSVP form"
+	fi
 	if [ -z "$first_url" ] && [ "$count" -ge 1 ]; then
 		first_url=$url
 		first_id=$id

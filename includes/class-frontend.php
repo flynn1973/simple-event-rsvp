@@ -16,8 +16,12 @@ final class Frontend {
 	/** @var array<int,bool> Events already rendered on this request. */
 	private array $rendered = [];
 
+	/** @var array<int,bool> Events whose price was already shown on this request. */
+	private array $price_shown = [];
+
 	public function boot(): void {
 		add_shortcode( 'event_rsvp', [ $this, 'shortcode' ] );
+		add_action( 'tribe_events_single_event_after_the_meta', [ $this, 'price_after_details' ], 9 ); // Before the form.
 		add_action( 'tribe_events_single_event_after_the_meta', [ $this, 'auto_render' ] );
 		add_filter( 'the_content', [ $this, 'append_to_block_events' ], 20 );
 		add_action( 'tribe_template_after_include:events/single-event/content', [ $this, 'after_tec_block_content' ], 10, 3 );
@@ -151,6 +155,36 @@ final class Frontend {
 		return $this->render( $event_id );
 	}
 
+	/**
+	 * The event's price, for showing after the event details. Empty when it was already
+	 * shown on this page, or when the event has neither RSVP nor a price.
+	 */
+	public function price_html( int $event_id ): string {
+		if ( ! $event_id || isset( $this->price_shown[ $event_id ] ) || EventSettings::POST_TYPE !== get_post_type( $event_id ) || ! apply_filters( 'serv_show_price', true, $event_id ) ) {
+			return '';
+		}
+		$s = EventSettings::get( $event_id );
+		if ( ! $s['enabled'] && '' === $s['price'] ) {
+			return ''; // Without RSVP and without a price we can't tell whether the event is free.
+		}
+		$this->price_shown[ $event_id ] = true;
+		wp_enqueue_style( 'serv-rsvp' );
+		return sprintf(
+			'<p class="serv-price">%s</p>',
+			/* translators: %s: price, e.g. "12 €" or "free" */
+			esc_html( sprintf( __( 'Price: %s', 'simple-event-rsvp' ), EventSettings::price_label( $s['price'] ) ) )
+		);
+	}
+
+	/**
+	 * Classic (non-block) single event template: right after the event details (date,
+	 * venue, organizer). In block-editor events the details are blocks in the content,
+	 * so there the price follows the content.
+	 */
+	public function price_after_details(): void {
+		echo $this->price_html( (int) get_the_ID() ); // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts.
+	}
+
 	/** Classic (non-block) single event template. */
 	public function auto_render(): void {
 		if ( apply_filters( 'serv_auto_insert', true ) ) {
@@ -160,11 +194,15 @@ final class Frontend {
 
 	/** Block-editor events don't fire the classic template hook, so append to the content. */
 	public function append_to_block_events( string $content ): string {
-		if ( ! is_singular( EventSettings::POST_TYPE ) || ! in_the_loop() || ! is_main_query() || ! apply_filters( 'serv_auto_insert', true ) ) {
+		if ( ! is_singular( EventSettings::POST_TYPE ) || ! in_the_loop() || ! is_main_query() ) {
 			return $content;
 		}
 		$post = get_post();
-		if ( ! $post || ! has_blocks( $post ) || has_shortcode( $post->post_content, 'event_rsvp' ) ) {
+		if ( ! $post || ! has_blocks( $post ) ) {
+			return $content;
+		}
+		$content .= $this->price_html( $post->ID );
+		if ( has_shortcode( $post->post_content, 'event_rsvp' ) || ! apply_filters( 'serv_auto_insert', true ) ) {
 			return $content;
 		}
 		return $content . $this->render( $post->ID );
@@ -180,12 +218,13 @@ final class Frontend {
 	 * @param mixed  $template TEC template object; holds the event's post_id.
 	 */
 	public function after_tec_block_content( $file = '', $name = '', $template = null ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- hook signature.
-		if ( ! apply_filters( 'serv_auto_insert', true ) ) {
-			return;
-		}
 		$post_id = is_object( $template ) && method_exists( $template, 'get' ) ? (int) $template->get( 'post_id' ) : 0;
 		$post_id = $post_id ? $post_id : (int) get_the_ID();
-		if ( ! $post_id || has_shortcode( (string) get_post_field( 'post_content', $post_id ), 'event_rsvp' ) ) {
+		if ( ! $post_id ) {
+			return;
+		}
+		echo $this->price_html( $post_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts.
+		if ( has_shortcode( (string) get_post_field( 'post_content', $post_id ), 'event_rsvp' ) || ! apply_filters( 'serv_auto_insert', true ) ) {
 			return;
 		}
 		echo $this->render( $post_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts.
@@ -222,6 +261,7 @@ final class Frontend {
 		ob_start();
 		echo '<section id="serv-rsvp" class="serv-rsvp"' . $live . '>'; // phpcs:ignore WordPress.Security.EscapeOutput
 		echo '<h2 class="serv-rsvp__title">' . esc_html__( 'Registration', 'simple-event-rsvp' ) . '</h2>';
+		echo $this->price_html( $event_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- only if not already shown after the event details.
 		$this->render_message();
 		echo '<div class="serv-rsvp__body">';
 

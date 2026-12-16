@@ -83,6 +83,9 @@ function delete_option( string $key ): bool {
 	return true;
 }
 
+function number_format_i18n( float $n, int $decimals = 0 ): string {
+	return number_format( $n, $decimals, ',', '.' ); // German style, so tests see the locale applied.
+}
 function sanitize_text_field( string $s ): string {
 	return trim( preg_replace( '/[\r\n\t ]+/', ' ', strip_tags( $s ) ) ?? '' );
 }

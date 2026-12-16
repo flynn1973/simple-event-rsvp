@@ -19,7 +19,7 @@ final class EventSettings {
 	}
 
 	/**
-	 * @return array{enabled:bool,capacity:int,waitlist:bool,max_qty:int,opens:string,closes:string,fields_raw:string,fields:array,notify:string}
+	 * @return array{enabled:bool,capacity:int,waitlist:bool,max_qty:int,opens:string,closes:string,fields_raw:string,fields:array,notify:string,price:string}
 	 */
 	public static function get( int $event_id ): array {
 		$raw      = (string) get_post_meta( $event_id, '_serv_fields', true );
@@ -38,7 +38,48 @@ final class EventSettings {
 			'fields_raw' => $raw,
 			'fields'     => self::parse_fields( $raw ),
 			'notify'     => (string) get_post_meta( $event_id, '_serv_notify', true ),
+			'price'      => self::parse_price( (string) get_post_meta( $event_id, '_serv_price', true ) ),
 		];
+	}
+
+	/**
+	 * Normalise a price typed by an editor ("12,50", "12.5", "1.200,00", "€ 8") to "12.50".
+	 * Anything that is not a positive amount becomes "" (free).
+	 */
+	public static function parse_price( string $value ): string {
+		if ( str_contains( $value, '-' ) ) {
+			return ''; // Negative amounts are not prices.
+		}
+		$value = preg_replace( '/[^0-9.,]/', '', $value ) ?? '';
+		if ( '' === $value ) {
+			return '';
+		}
+		// The last "," or "." followed by one or two digits is the decimal separator; others group thousands.
+		if ( preg_match( '/^(.*)[.,](\d{1,2})$/', $value, $m ) ) {
+			$value = str_replace( [ '.', ',' ], '', $m[1] ) . '.' . $m[2];
+		} else {
+			$value = str_replace( [ '.', ',' ], '', $value );
+		}
+		$amount = (float) $value;
+		return $amount > 0 ? number_format( $amount, 2, '.', '' ) : '';
+	}
+
+	/** The currency set in the RSVP settings, e.g. "€" or "CHF". */
+	public static function currency(): string {
+		$o = get_option( RateLimit::OPTION, [] );
+		$c = is_array( $o ) && isset( $o['currency'] ) ? trim( (string) $o['currency'] ) : '';
+		return '' !== $c ? $c : '€';
+	}
+
+	/** The price as shown to attendees: "12,50 €", or "free" for no price or 0. */
+	public static function price_label( string $price ): string {
+		$amount = (float) self::parse_price( $price );
+		if ( $amount <= 0 ) {
+			return __( 'free', 'simple-event-rsvp' );
+		}
+		$decimals = floor( $amount ) === $amount ? 0 : 2;
+		/* translators: 1: amount, 2: currency */
+		return sprintf( __( '%1$s %2$s', 'simple-event-rsvp' ), number_format_i18n( $amount, $decimals ), self::currency() );
 	}
 
 	/**
@@ -155,6 +196,13 @@ final class EventSettings {
 				</td>
 			</tr>
 			<tr>
+				<th scope="row"><label for="serv_price"><?php esc_html_e( 'Price', 'simple-event-rsvp' ); ?></label></th>
+				<td>
+					<input type="text" inputmode="decimal" id="serv_price" name="serv_price" value="<?php echo esc_attr( '' === $s['price'] ? '' : number_format_i18n( (float) $s['price'], 2 ) ); ?>" class="small-text" placeholder="0"> <?php echo esc_html( self::currency() ); ?>
+					<p class="description"><?php esc_html_e( 'Per person. Empty or 0 is shown as free. The currency is set in the RSVP settings.', 'simple-event-rsvp' ); ?></p>
+				</td>
+			</tr>
+			<tr>
 				<th scope="row"><label for="serv_max_qty"><?php esc_html_e( 'People per RSVP', 'simple-event-rsvp' ); ?></label></th>
 				<td>
 					<input type="number" min="1" max="50" step="1" id="serv_max_qty" name="serv_max_qty" value="<?php echo esc_attr( (string) $s['max_qty'] ); ?>" class="small-text">
@@ -201,6 +249,12 @@ final class EventSettings {
 		self::set_flag( $post_id, '_serv_enabled', ! empty( $_POST['serv_enabled'] ) );
 		self::set_flag( $post_id, '_serv_waitlist', ! empty( $_POST['serv_waitlist'] ) );
 		update_post_meta( $post_id, '_serv_capacity', absint( $_POST['serv_capacity'] ?? 0 ) );
+		$price = self::parse_price( sanitize_text_field( wp_unslash( $_POST['serv_price'] ?? '' ) ) );
+		if ( '' === $price ) {
+			delete_post_meta( $post_id, '_serv_price' );
+		} else {
+			update_post_meta( $post_id, '_serv_price', $price );
+		}
 		update_post_meta( $post_id, '_serv_max_qty', min( 50, max( 1, absint( $_POST['serv_max_qty'] ?? 1 ) ) ) );
 
 		foreach ( [ 'opens', 'closes' ] as $key ) {

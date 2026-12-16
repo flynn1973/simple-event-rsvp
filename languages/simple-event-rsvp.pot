@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Simple Event RSVP 1.6.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 17:23+0100\n"
+"POT-Creation-Date: 2026-12-16 19:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -149,7 +149,7 @@ msgid "Send to"
 msgstr ""
 
 #: includes/class-admin.php:343 includes/class-admin.php:369
-#: includes/class-settings.php:168
+#: includes/class-settings.php:179
 msgid "Subject"
 msgstr ""
 
@@ -157,7 +157,7 @@ msgstr ""
 msgid "Important update: {event}"
 msgstr ""
 
-#: includes/class-admin.php:347 includes/class-settings.php:172
+#: includes/class-admin.php:347 includes/class-settings.php:183
 msgid "Message"
 msgstr ""
 
@@ -231,13 +231,13 @@ msgid "You are not allowed to export attendees."
 msgstr ""
 
 #: includes/class-admin.php:497 includes/class-attendees-table.php:30
-#: includes/class-frontend.php:321 includes/class-frontend.php:423
+#: includes/class-frontend.php:361 includes/class-frontend.php:463
 #: includes/class-privacy.php:47
 msgid "Name"
 msgstr ""
 
 #: includes/class-admin.php:497 includes/class-attendees-table.php:31
-#: includes/class-frontend.php:323 includes/class-frontend.php:424
+#: includes/class-frontend.php:363 includes/class-frontend.php:464
 #: includes/class-privacy.php:51
 msgid "Email"
 msgstr ""
@@ -303,189 +303,215 @@ msgstr ""
 msgid "Cancelled"
 msgstr ""
 
-#: includes/class-event-settings.php:120 includes/class-event-settings.php:130
+#: includes/class-event-settings.php:78
+msgid "free"
+msgstr ""
+
+#. translators: 1: amount, 2: currency
+#: includes/class-event-settings.php:82
+#, php-format
+msgid "%1$s %2$s"
+msgstr ""
+
+#: includes/class-event-settings.php:161 includes/class-event-settings.php:171
 msgid "RSVP"
 msgstr ""
 
-#: includes/class-event-settings.php:132
+#: includes/class-event-settings.php:173
 msgid "Enable RSVP for this event"
 msgstr ""
 
 #. translators: 1: people going, 2: people on waitlist, 3: cancelled registrations
-#: includes/class-event-settings.php:138
+#: includes/class-event-settings.php:179
 #, php-format
 msgid "Currently: %1$d going, %2$d on the waitlist, %3$d cancelled."
 msgstr ""
 
-#: includes/class-event-settings.php:144
+#: includes/class-event-settings.php:185
 msgid "View attendees"
 msgstr ""
 
-#: includes/class-event-settings.php:150
+#: includes/class-event-settings.php:191
 msgid "Capacity"
 msgstr ""
 
-#: includes/class-event-settings.php:153
+#: includes/class-event-settings.php:194
 msgid "Total number of people. 0 = unlimited."
 msgstr ""
 
-#: includes/class-event-settings.php:154
+#: includes/class-event-settings.php:195
 msgid ""
 "Offer a waitlist when full (people are moved up automatically when spots "
 "free up)"
 msgstr ""
 
-#: includes/class-event-settings.php:158
+#: includes/class-event-settings.php:199 includes/class-settings.php:143
+msgid "Price"
+msgstr ""
+
+#: includes/class-event-settings.php:202
+msgid ""
+"Per person. Empty or 0 is shown as free. The currency is set in the RSVP "
+"settings."
+msgstr ""
+
+#: includes/class-event-settings.php:206
 msgid "People per RSVP"
 msgstr ""
 
-#: includes/class-event-settings.php:161
+#: includes/class-event-settings.php:209
 msgid ""
 "Maximum number of people one person can register (including themselves). "
 "Never more than the capacity."
 msgstr ""
 
-#: includes/class-event-settings.php:165
+#: includes/class-event-settings.php:213
 msgid "RSVP window"
 msgstr ""
 
-#: includes/class-event-settings.php:167
+#: includes/class-event-settings.php:215
 msgid "Opens"
 msgstr ""
 
-#: includes/class-event-settings.php:169
+#: includes/class-event-settings.php:217
 msgid "Closes"
 msgstr ""
 
-#: includes/class-event-settings.php:170
+#: includes/class-event-settings.php:218
 msgid ""
 "Optional, in the site time zone. RSVPs always close when the event ends."
 msgstr ""
 
-#: includes/class-event-settings.php:174
+#: includes/class-event-settings.php:222
 msgid "Extra attendee fields"
 msgstr ""
 
-#: includes/class-event-settings.php:177
+#: includes/class-event-settings.php:225
 msgid ""
 "One field per line: Label | type | required. Types: text, textarea, "
 "checkbox, select:Option A,Option B. Name and email are always asked."
 msgstr ""
 
-#: includes/class-event-settings.php:181
+#: includes/class-event-settings.php:229
 msgid "Notify organizer"
 msgstr ""
 
-#: includes/class-event-settings.php:184
+#: includes/class-event-settings.php:232
 msgid "Optional. Gets an email for every new or changed RSVP."
 msgstr ""
 
-#: includes/class-frontend.php:224
+#. translators: %s: price, e.g. "12 €" or "free"
+#: includes/class-frontend.php:175
+#, php-format
+msgid "Price: %s"
+msgstr ""
+
+#: includes/class-frontend.php:263
 msgid "Registration"
 msgstr ""
 
-#: includes/class-frontend.php:233 includes/class-frontend.php:259
+#: includes/class-frontend.php:273 includes/class-frontend.php:299
 msgid ""
 "This confirmation link has expired or has already been used. Please register "
 "again."
 msgstr ""
 
-#: includes/class-frontend.php:253
+#: includes/class-frontend.php:293
 msgid "You're in! A confirmation email is on its way."
 msgstr ""
 
-#: includes/class-frontend.php:254
+#: includes/class-frontend.php:294
 msgid ""
 "The event is full, so you've been added to the waitlist. We'll email you if "
 "a spot opens up."
 msgstr ""
 
-#: includes/class-frontend.php:255
+#: includes/class-frontend.php:295
 msgid "Your registration has been updated."
 msgstr ""
 
-#: includes/class-frontend.php:256
+#: includes/class-frontend.php:296
 msgid ""
 "Your registration has been cancelled. A confirmation email is on its way."
 msgstr ""
 
-#: includes/class-frontend.php:257
+#: includes/class-frontend.php:297
 msgid "Thanks, your registration has been received."
 msgstr ""
 
-#: includes/class-frontend.php:258
+#: includes/class-frontend.php:298
 msgid ""
 "Almost done! Please check your inbox: we've sent you an email with a link to "
 "confirm your registration. If you are already registered, the email contains "
 "your registration details instead."
 msgstr ""
 
-#: includes/class-frontend.php:260
+#: includes/class-frontend.php:300
 msgid ""
 "You're already registered for this event. We've emailed you a link to view "
 "or cancel your registration."
 msgstr ""
 
-#: includes/class-frontend.php:261
+#: includes/class-frontend.php:301
 msgid "Sorry, the event is full."
 msgstr ""
 
-#: includes/class-frontend.php:262
+#: includes/class-frontend.php:302
 msgid "There isn't enough space left to add more people to your registration."
 msgstr ""
 
-#: includes/class-frontend.php:263
+#: includes/class-frontend.php:303
 msgid "Please fill in all required fields with valid values."
 msgstr ""
 
-#: includes/class-frontend.php:264 includes/class-frontend.php:285
-#: includes/class-frontend.php:479
+#: includes/class-frontend.php:304 includes/class-frontend.php:325
+#: includes/class-frontend.php:519
 msgid "Registration for this event is closed."
 msgstr ""
 
-#: includes/class-frontend.php:265
+#: includes/class-frontend.php:305
 msgid "Your session expired. Please reload the page and try again."
 msgstr ""
 
-#: includes/class-frontend.php:266
+#: includes/class-frontend.php:306
 msgid ""
 "Too many registration attempts from your network. Please try again in a few "
 "minutes."
 msgstr ""
 
-#: includes/class-frontend.php:267
+#: includes/class-frontend.php:307
 msgid ""
 "We are handling a lot of registrations right now. Please try again in a "
 "moment."
 msgstr ""
 
-#: includes/class-frontend.php:268
+#: includes/class-frontend.php:308
 msgid "Something went wrong. Please try again."
 msgstr ""
 
 #. translators: %s: date and time
-#: includes/class-frontend.php:281
+#: includes/class-frontend.php:321
 #, php-format
 msgid "Registration opens on %s."
 msgstr ""
 
 #. translators: 1: spots left, 2: capacity
-#: includes/class-frontend.php:298
+#: includes/class-frontend.php:338
 #, php-format
 msgid "%1$d of %2$d spot left"
 msgid_plural "%1$d of %2$d spots left"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-frontend.php:300
+#: includes/class-frontend.php:340
 msgid "This event is full. You can still join the waitlist."
 msgstr ""
 
-#: includes/class-frontend.php:302
+#: includes/class-frontend.php:342
 msgid "This event is full."
 msgstr ""
 
-#: includes/class-frontend.php:312
+#: includes/class-frontend.php:352
 msgid ""
 "You are logged in as an event manager, so registrations you send with this "
 "form skip the email confirmation and are added right away. To test the "
@@ -493,106 +519,106 @@ msgid ""
 msgstr ""
 
 #. translators: %d: spots left
-#: includes/class-frontend.php:333
+#: includes/class-frontend.php:373
 #, php-format
 msgid "Only %d spot is left: larger groups join the waitlist."
 msgid_plural "Only %d spots are left: larger groups join the waitlist."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-frontend.php:345
+#: includes/class-frontend.php:385
 msgid "Register"
 msgstr ""
 
-#: includes/class-frontend.php:364
+#: includes/class-frontend.php:404
 msgid "— Select —"
 msgstr ""
 
-#: includes/class-frontend.php:389
+#: includes/class-frontend.php:429
 msgid "I'd like to bring other people"
 msgstr ""
 
-#: includes/class-frontend.php:391
+#: includes/class-frontend.php:431
 msgid "Number of additional people"
 msgstr ""
 
 #. translators: %s: event title
-#: includes/class-frontend.php:419
+#: includes/class-frontend.php:459
 #, php-format
 msgid "Please confirm your registration for %s:"
 msgstr ""
 
 #. translators: %d: number of people
-#: includes/class-frontend.php:426
+#: includes/class-frontend.php:466
 #, php-format
 msgid "%d person"
 msgid_plural "%d people"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-frontend.php:434
+#: includes/class-frontend.php:474
 msgid "Confirm registration"
 msgstr ""
 
 #. translators: 1: name, 2: event title
-#: includes/class-frontend.php:444
+#: includes/class-frontend.php:484
 #, php-format
 msgid "Hi %1$s, do you want to cancel your registration for %2$s?"
 msgstr ""
 
-#: includes/class-frontend.php:450
+#: includes/class-frontend.php:490
 msgid "Your spot will be given to the next person on the waitlist."
 msgstr ""
 
-#: includes/class-frontend.php:459
+#: includes/class-frontend.php:499
 msgid "Yes, cancel my registration"
 msgstr ""
 
-#: includes/class-frontend.php:460
+#: includes/class-frontend.php:500
 msgid "No, keep it"
 msgstr ""
 
 #. translators: %s: name
-#: includes/class-frontend.php:474
+#: includes/class-frontend.php:514
 #, php-format
 msgid "Hi %s, your registration has been cancelled."
 msgstr ""
 
-#: includes/class-frontend.php:491
+#: includes/class-frontend.php:531
 msgid "Register again"
 msgstr ""
 
 #. translators: 1: name, 2: status
-#: includes/class-frontend.php:500
+#: includes/class-frontend.php:540
 #, php-format
 msgid "Hi %1$s, your registration: %2$s"
 msgstr ""
 
 #. translators: %d: number of people
-#: includes/class-frontend.php:505
+#: includes/class-frontend.php:545
 #, php-format
 msgid "(%d person)"
 msgid_plural "(%d people)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-frontend.php:508
+#: includes/class-frontend.php:548
 msgid "You're on the waitlist. We'll email you if a spot opens up."
 msgstr ""
 
-#: includes/class-frontend.php:519
+#: includes/class-frontend.php:559
 msgid "Update my registration"
 msgstr ""
 
-#: includes/class-frontend.php:527
+#: includes/class-frontend.php:567
 msgid "Cancel my registration"
 msgstr ""
 
-#: includes/class-frontend.php:829
+#: includes/class-frontend.php:869
 msgid "Yes"
 msgstr ""
 
-#: includes/class-frontend.php:829
+#: includes/class-frontend.php:869
 msgid "No"
 msgstr ""
 
@@ -822,68 +848,72 @@ msgid "Event date and time"
 msgstr ""
 
 #: includes/class-mailer.php:106
-msgid "Event page"
+msgid "Price per person, or \"free\""
 msgstr ""
 
 #: includes/class-mailer.php:107
-msgid "Personal link to view or change the registration"
+msgid "Event page"
 msgstr ""
 
 #: includes/class-mailer.php:108
-msgid "Personal link to cancel the registration"
+msgid "Personal link to view or change the registration"
 msgstr ""
 
 #: includes/class-mailer.php:109
-msgid "Site name"
+msgid "Personal link to cancel the registration"
 msgstr ""
 
 #: includes/class-mailer.php:110
-msgid "Confirmation email only: link to confirm the registration"
+msgid "Site name"
 msgstr ""
 
 #: includes/class-mailer.php:111
-msgid "Organizer email only: what happened"
+msgid "Confirmation email only: link to confirm the registration"
 msgstr ""
 
 #: includes/class-mailer.php:112
-msgid "Organizer email only: current totals"
+msgid "Organizer email only: what happened"
 msgstr ""
 
 #: includes/class-mailer.php:113
+msgid "Organizer email only: current totals"
+msgstr ""
+
+#: includes/class-mailer.php:114
 msgid "Organizer email only: link to the attendee list"
 msgstr ""
 
-#: includes/class-mailer.php:198 includes/class-mailer.php:232
+#: includes/class-mailer.php:199 includes/class-mailer.php:233
 msgid "new registration"
 msgstr ""
 
-#: includes/class-mailer.php:199
+#: includes/class-mailer.php:200
 msgid "registration changed"
 msgstr ""
 
-#: includes/class-mailer.php:200
+#: includes/class-mailer.php:201
 msgid "registration cancelled"
 msgstr ""
 
-#: includes/class-mailer.php:201
+#: includes/class-mailer.php:202
 msgid "moved up from the waitlist"
 msgstr ""
 
 #. translators: 1: going, 2: capacity, 3: waitlist
-#: includes/class-mailer.php:205 includes/class-mailer.php:234
+#: includes/class-mailer.php:206 includes/class-mailer.php:235
 #, php-format
 msgid "Totals: %1$d going (capacity %2$s), %3$d on the waitlist."
 msgstr ""
 
-#: includes/class-mailer.php:267
+#: includes/class-mailer.php:268
 msgid "Sample event"
 msgstr ""
 
-#: includes/class-mailer.php:296
+#: includes/class-mailer.php:298
 msgid "Sample field"
 msgstr ""
 
-#: includes/class-mailer.php:296
+#: includes/class-mailer.php:298
 msgid "Sample answer"
 msgstr ""
 
@@ -1012,37 +1042,47 @@ msgstr ""
 msgid "Your address as seen with the current setting: %s"
 msgstr ""
 
-#: includes/class-settings.php:143
+#: includes/class-settings.php:146
+msgid "Currency"
+msgstr ""
+
+#: includes/class-settings.php:149
+msgid ""
+"Shown after the price of each event, e.g. €, EUR or CHF. Events without a "
+"price, or with a price of 0, are shown as free."
+msgstr ""
+
+#: includes/class-settings.php:154
 msgid "Email templates"
 msgstr ""
 
-#: includes/class-settings.php:144
+#: includes/class-settings.php:155
 msgid ""
 "These emails are sent automatically. Leave the default text, or change it to "
 "suit your events. Default texts are written in the site language; once you "
 "change a text, your version is used."
 msgstr ""
 
-#: includes/class-settings.php:147
+#: includes/class-settings.php:158
 msgid "Available placeholders"
 msgstr ""
 
-#: includes/class-settings.php:163
+#: includes/class-settings.php:174
 msgid "customized"
 msgstr ""
 
-#: includes/class-settings.php:176
+#: includes/class-settings.php:187
 msgid "Reset to the default text"
 msgstr ""
 
-#: includes/class-settings.php:178
+#: includes/class-settings.php:189
 msgid "Save and send test to me"
 msgstr ""
 
-#: includes/class-settings.php:182
+#: includes/class-settings.php:193
 msgid "Save settings"
 msgstr ""
 
-#: includes/class-settings.php:190
+#: includes/class-settings.php:201
 msgid "You are not allowed to change these settings."
 msgstr ""
