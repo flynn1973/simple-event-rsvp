@@ -277,9 +277,8 @@ final class Frontend {
 		if ( $pending && ! $attendee ) {
 			$this->render_confirm_box( $confirm, $pending );
 		} elseif ( $attendee && $cancel && 'not_going' !== $attendee['status'] ) {
+			// The secret link from the emails only opens this box: it never shows the registration.
 			$this->render_cancel_confirm( $attendee );
-		} elseif ( $attendee ) {
-			$this->render_manage( $attendee, $s );
 		} else {
 			$this->render_form( $event_id, $s );
 		}
@@ -292,14 +291,12 @@ final class Frontend {
 		$messages = [
 			'going'       => [ 'ok', __( "You're in! A confirmation email is on its way.", 'simple-event-rsvp' ) ],
 			'waitlist'    => [ 'ok', __( "The event is full, so you've been added to the waitlist. We'll email you if a spot opens up.", 'simple-event-rsvp' ) ],
-			'updated'     => [ 'ok', __( 'Your registration has been updated.', 'simple-event-rsvp' ) ],
 			'cancelled'   => [ 'ok', __( 'Your registration has been cancelled. A confirmation email is on its way.', 'simple-event-rsvp' ) ],
 			'received'    => [ 'ok', __( 'Thanks, your registration has been received.', 'simple-event-rsvp' ) ],
 			'checkemail'  => [ 'ok', __( "Almost done! Please check your inbox: we've sent you an email with a link to confirm your registration. If you are already registered, the email contains your registration details instead.", 'simple-event-rsvp' ) ],
 			'linkexpired' => [ 'error', __( 'This confirmation link has expired or has already been used. Please register again.', 'simple-event-rsvp' ) ],
-			'duplicate'   => [ 'info', __( "You're already registered for this event. We've emailed you a link to view or cancel your registration.", 'simple-event-rsvp' ) ],
+			'duplicate'   => [ 'info', __( "You're already registered for this event. We've emailed you a reminder with a link to cancel it.", 'simple-event-rsvp' ) ],
 			'full'        => [ 'error', __( 'Sorry, the event is full.', 'simple-event-rsvp' ) ],
-			'nospace'     => [ 'error', __( "There isn't enough space left to add more people to your registration.", 'simple-event-rsvp' ) ],
 			'missing'     => [ 'error', __( 'Please fill in all required fields with valid values.', 'simple-event-rsvp' ) ],
 			'closed'      => [ 'error', __( 'Registration for this event is closed.', 'simple-event-rsvp' ) ],
 			'expired'     => [ 'error', __( 'Your session expired. Please reload the page and try again.', 'simple-event-rsvp' ) ],
@@ -480,9 +477,8 @@ final class Frontend {
 	private function render_cancel_confirm( array $a ): void {
 		echo '<p>';
 		printf(
-			/* translators: 1: name, 2: event title */
-			esc_html__( 'Hi %1$s, do you want to cancel your registration for %2$s?', 'simple-event-rsvp' ),
-			esc_html( $a['name'] ),
+			/* translators: %s: event title */
+			esc_html__( 'Do you want to cancel your registration for %s?', 'simple-event-rsvp' ),
 			'<strong>' . esc_html( get_the_title( $a['event_id'] ) ) . '</strong>'
 		);
 		echo '</p>';
@@ -497,75 +493,10 @@ final class Frontend {
 			<?php self::token_field( 'serv_update_' . $a['id'] ); ?>
 			<p>
 				<button type="submit" class="serv-rsvp__submit"><?php esc_html_e( 'Yes, cancel my registration', 'simple-event-rsvp' ); ?></button>
-				&nbsp;<a href="<?php echo esc_url( Mailer::manage_url( $a ) ); ?>"><?php esc_html_e( 'No, keep it', 'simple-event-rsvp' ); ?></a>
+				&nbsp;<a href="<?php echo esc_url( (string) get_permalink( $a['event_id'] ) . '#serv-rsvp' ); ?>"><?php esc_html_e( 'No, keep it', 'simple-event-rsvp' ); ?></a>
 			</p>
 		</form>
 		<?php
-	}
-
-	private function render_manage( array $a, array $s ): void {
-		$event_id = $a['event_id'];
-		$open     = 'open' === EventSettings::window_state( $event_id, $s );
-
-		if ( 'not_going' === $a['status'] ) {
-			echo '<p>';
-			printf(
-				/* translators: %s: name */
-				esc_html__( 'Hi %s, your registration has been cancelled.', 'simple-event-rsvp' ),
-				esc_html( $a['name'] )
-			);
-			echo '</p>';
-			if ( ! $open ) {
-				echo '<p>' . esc_html__( 'Registration for this event is closed.', 'simple-event-rsvp' ) . '</p>';
-				return;
-			}
-			?>
-			<form class="serv-rsvp__form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-				<input type="hidden" name="action" value="serv_update">
-				<input type="hidden" name="serv_response" value="going">
-				<input type="hidden" name="serv_token" value="<?php echo esc_attr( $a['token'] ); ?>">
-				<?php self::token_field( 'serv_update_' . $a['id'] ); ?>
-				<?php if ( $s['max_qty'] > 1 ) : ?>
-					<?php $this->bring_fields( $event_id, $s['max_qty'], 0 ); ?>
-				<?php endif; ?>
-				<p><button type="submit" class="serv-rsvp__submit"><?php esc_html_e( 'Register again', 'simple-event-rsvp' ); ?></button></p>
-			</form>
-			<?php
-			return;
-		}
-
-		echo '<p>';
-		printf(
-			/* translators: 1: name, 2: status */
-			esc_html__( 'Hi %1$s, your registration: %2$s', 'simple-event-rsvp' ),
-			esc_html( $a['name'] ),
-			'<strong>' . esc_html( DB::status_label( $a['status'] ) ) . '</strong>'
-		);
-		/* translators: %d: number of people */
-		echo ' ' . esc_html( sprintf( _n( '(%d person)', '(%d people)', $a['quantity'], 'simple-event-rsvp' ), $a['quantity'] ) );
-		echo '</p>';
-		if ( 'waitlist' === $a['status'] ) {
-			echo '<p>' . esc_html__( "You're on the waitlist. We'll email you if a spot opens up.", 'simple-event-rsvp' ) . '</p>';
-		}
-
-		if ( $open && $s['max_qty'] > 1 ) :
-			?>
-			<form class="serv-rsvp__form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-				<input type="hidden" name="action" value="serv_update">
-				<input type="hidden" name="serv_response" value="going">
-				<input type="hidden" name="serv_token" value="<?php echo esc_attr( $a['token'] ); ?>">
-				<?php self::token_field( 'serv_update_' . $a['id'] ); ?>
-				<?php $this->bring_fields( $event_id, $s['max_qty'], max( 0, min( $s['max_qty'], $a['quantity'] ) - 1 ) ); ?>
-				<p><button type="submit" class="serv-rsvp__submit"><?php esc_html_e( 'Update my registration', 'simple-event-rsvp' ); ?></button></p>
-			</form>
-			<?php
-		endif;
-
-		printf(
-			'<p class="serv-rsvp__cancel-link"><a href="%s">%s</a></p>',
-			esc_url( Mailer::cancel_url( $a ) ),
-			esc_html__( 'Cancel my registration', 'simple-event-rsvp' )
-		);
 	}
 
 	/*
@@ -607,8 +538,7 @@ final class Frontend {
 		}
 
 		if ( ! self::require_confirmation() ) {
-			[ $msg, $token ] = $this->register( $event_id, $name, $email, $qty, $fields );
-			$this->back( $url, $msg, $token );
+			$this->back( $url, $this->register( $event_id, $name, $email, $qty, $fields ) );
 		}
 
 		// Double opt-in. Nothing is stored in the attendee table and no seat is taken until the
@@ -657,23 +587,23 @@ final class Frontend {
 		}
 
 		// Re-apply today's limits: the settings may have changed since the form was sent.
-		$qty             = max( 1, min( $s['max_qty'], (int) $p['quantity'] ) );
-		[ $msg, $token ] = $this->register( $event_id, (string) $p['name'], (string) $p['email'], $qty, (array) $p['fields'] );
+		$qty = max( 1, min( $s['max_qty'], (int) $p['quantity'] ) );
+		$msg = $this->register( $event_id, (string) $p['name'], (string) $p['email'], $qty, (array) $p['fields'] );
 		if ( 'busy' === $msg ) {
 			$this->back( $retry, 'busy' ); // Keep the pending registration so the visitor can retry.
 		}
 		delete_transient( self::PENDING_PREFIX . $key );
-		$this->back( $url, $msg, $token );
+		$this->back( $url, $msg );
 	}
 
 	/**
 	 * Place a (verified) registration. Sends the emails.
 	 *
-	 * @return array{0:string,1:string} [message code, attendee token or '']
+	 * @return string Message code.
 	 */
-	private function register( int $event_id, string $name, string $email, int $qty, array $fields ): array {
+	private function register( int $event_id, string $name, string $email, int $qty, array $fields ): string {
 		if ( ! DB::lock( $event_id ) ) {
-			return [ 'busy', '' ];
+			return 'busy';
 		}
 		$attendee = null;
 		$existing = null;
@@ -683,7 +613,7 @@ final class Frontend {
 			$promoted = Rsvp::promote_waitlist( $event_id );
 			$existing = DB::find_by_email( $event_id, $email );
 			if ( $existing && 'not_going' === $existing['status'] ) {
-				// Registering again after cancelling: reuse the row (and its links).
+				// Registering again after cancelling: reuse the row (and its cancel link).
 				$status = Rsvp::placement( $event_id, $qty, $existing['id'] );
 				if ( '' !== $status ) {
 					DB::update(
@@ -722,15 +652,15 @@ final class Frontend {
 
 		if ( $existing ) {
 			Mailer::reminder( $existing );
-			return [ 'duplicate', '' ];
+			return 'duplicate';
 		}
 		if ( ! $attendee ) {
-			return [ 'full', '' ];
+			return 'full';
 		}
 
 		Mailer::confirmation( $attendee );
 		Mailer::organizer( $attendee, 'received' );
-		return [ $attendee['status'], $attendee['token'] ];
+		return $attendee['status'];
 	}
 
 	/** Is email confirmation (double opt-in) required for new registrations? */
@@ -762,78 +692,42 @@ final class Frontend {
 		return is_array( $p ) && isset( $p['event_id'], $p['email'] ) ? $p : null;
 	}
 
+	/**
+	 * POST from the "cancel your registration" box. The attendee's secret token (from the
+	 * cancel link in their emails) identifies the registration; cancelling is the only
+	 * change it allows.
+	 */
 	public function handle_update(): void {
 		$token = sanitize_text_field( wp_unslash( $_POST['serv_token'] ?? '' ) );
 		$a     = DB::get_by_token( $token );
-		if ( ! $a ) {
-			$this->back( home_url( '/' ), 'error' );
+		if ( ! $a || 'not_going' !== sanitize_key( $_POST['serv_response'] ?? '' ) ) {
+			$this->back( $a ? (string) get_permalink( $a['event_id'] ) : home_url( '/' ), 'error' );
 		}
 		$event_id = $a['event_id'];
 		$url      = (string) get_permalink( $event_id );
 		$nonce    = sanitize_text_field( wp_unslash( $_POST['_serv_nonce'] ?? '' ) );
 		if ( ! self::verify_form_token( $nonce, 'serv_update_' . $a['id'] ) ) {
-			$this->back( $url, 'expired', $a['token'] );
+			$this->back( $url, 'expired', $a['token'] ); // Show the cancel box again.
 		}
-
-		$s     = EventSettings::get( $event_id );
-		$open  = 'open' === EventSettings::window_state( $event_id, $s );
-		$going = 'going' === sanitize_key( $_POST['serv_response'] ?? '' );
-		if ( $going && ( ! $open || ! $s['enabled'] ) ) {
-			$this->back( $url, 'closed', $a['token'] );
-		}
-		$qty = $going ? self::posted_qty( $s['max_qty'] ) : 0;
-
 		if ( ! DB::lock( $event_id ) ) {
 			$this->back( $url, 'busy', $a['token'] );
 		}
-		$msg      = 'updated';
 		$promoted = [];
 		$changed  = false;
 		try {
-			if ( $going ) {
-				// Waitlisted people get free seats before anyone changes or re-registers.
-				$promoted = Rsvp::promote_waitlist( $event_id );
-			}
 			$a = DB::get( $a['id'] ) ?? $a; // Re-read under lock.
-			if ( ! $going ) {
-				if ( 'not_going' !== $a['status'] ) {
-					$was_going = 'going' === $a['status'];
-					DB::update(
-						$a['id'],
-						[
-							'status'   => 'not_going',
-							'quantity' => 0,
-						]
-					);
-					$changed = true;
-					if ( $was_going ) {
-						$promoted = Rsvp::promote_waitlist( $event_id );
-					}
-				}
-			} elseif ( $qty !== $a['quantity'] || 'not_going' === $a['status'] ) {
-				if ( 'going' === $a['status'] && $qty <= $a['quantity'] ) {
-					$place = 'going'; // Fewer seats always fit.
-				} else {
-					// A waitlisted attendee keeps their place in the queue: only people ahead of them count.
-					$place = Rsvp::placement( $event_id, $qty, $a['id'], 'waitlist' === $a['status'] ? $a : null );
-				}
-				if ( 'going' === $a['status'] && 'going' !== $place ) {
-					$msg = 'nospace'; // Never drop someone from "going" to the waitlist for asking for more seats.
-				} elseif ( '' === $place ) {
-					$msg = 'full';
-				} else {
-					$shrunk = 'going' === $a['status'] && $qty < $a['quantity'];
-					DB::update(
-						$a['id'],
-						[
-							'status'   => $place,
-							'quantity' => $qty,
-						]
-					);
-					$changed = true;
-					if ( $shrunk ) {
-						$promoted = array_merge( $promoted, Rsvp::promote_waitlist( $event_id ) );
-					}
+			if ( 'not_going' !== $a['status'] ) {
+				$was_going = 'going' === $a['status'];
+				DB::update(
+					$a['id'],
+					[
+						'status'   => 'not_going',
+						'quantity' => 0,
+					]
+				);
+				$changed = true;
+				if ( $was_going ) {
+					$promoted = Rsvp::promote_waitlist( $event_id );
 				}
 			}
 		} finally {
@@ -842,18 +736,11 @@ final class Frontend {
 
 		if ( $changed ) {
 			$a = DB::get( $a['id'] ) ?? $a;
-			if ( 'not_going' === $a['status'] ) {
-				Mailer::cancelled( $a );
-				Mailer::organizer( $a, 'cancelled' );
-				$msg = 'cancelled';
-			} else {
-				Mailer::confirmation( $a );
-				Mailer::organizer( $a, 'changed' );
-				$msg = $a['status'];
-			}
+			Mailer::cancelled( $a );
+			Mailer::organizer( $a, 'cancelled' );
 		}
 		Mailer::promoted_many( $promoted );
-		$this->back( $url, $msg, $a['token'] );
+		$this->back( $url, 'cancelled' );
 	}
 
 	/**
@@ -882,10 +769,12 @@ final class Frontend {
 
 	// phpcs:enable WordPress.Security.NonceVerification.Missing
 
-	private function back( string $url, string $msg, string $token = '' ): never {
-		$args = [ 'serv_msg' => $msg ];
-		if ( '' !== $token ) {
-			$args['serv_manage'] = $token;
+	/** Redirect to the event page. With $cancel_token the cancel box is shown again (for a retry). */
+	private function back( string $url, string $msg, string $cancel_token = '' ): never {
+		$args = '' !== $msg ? [ 'serv_msg' => $msg ] : [];
+		if ( '' !== $cancel_token ) {
+			$args['serv_manage'] = $cancel_token;
+			$args['serv_cancel'] = '1';
 		}
 		wp_safe_redirect( add_query_arg( $args, $url ) . '#serv-rsvp', 303 );
 		exit;

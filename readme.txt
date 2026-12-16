@@ -26,7 +26,7 @@ selected groups (Going / Waitlist / Cancelled). Each attendee gets an individual
 Messages are sent in the background (Action Scheduler if installed, otherwise WP-Cron),
 so large lists don't time out; "Sent messages" shows the progress. If WP-Cron is
 disabled (DISABLE_WP_CRON), make sure a real cron job calls wp-cron.php.
-Placeholders: {name} {event} {date} {people} {status} {event_link} {manage_link} {cancel_link}
+Placeholders: {name} {event} {date} {people} {status} {event_link} {cancel_link}
 "Send test to me" sends a sample to your own address first. Tick "Also close RSVPs"
 when the event is cancelled. Sent messages are logged per event (date, subject, groups,
 count, sender).
@@ -49,7 +49,6 @@ An event's attendee list, export and "Email attendees" need edit_tribe_events
 == Attendee emails ==
 
 Registration is a plain sign-up (no "can't go" option). Every confirmation email contains:
-* a "View or change your registration" link (change the number of people)
 * a "Cancel your registration" link. It opens a confirmation box on the event page;
   the attendee clicks "Yes, cancel my registration" to confirm. (A second click is
   deliberate: mail security scanners open links automatically.)
@@ -62,7 +61,7 @@ Someone who cancelled can register again with the same email address.
 
 Events → RSVP Settings: edit subject and text of every automatic email (confirmation,
 waitlist, moved up, cancelled, already registered, organizer notification), with
-placeholders such as {name}, {event}, {date}, {people}, {details}, {manage_link},
+placeholders such as {name}, {event}, {date}, {people}, {details},
 {cancel_link}. "Reset to the default text" restores the built-in text, which follows
 the site language. "Save and send test to me" sends a sample to your own address.
 

@@ -349,7 +349,7 @@ final class Admin {
 						<textarea id="serv-mail-body" name="serv_message" rows="10" class="large-text" required><?php echo esc_textarea( __( "Hi {name},\n\nunfortunately we have to cancel {event} ({date}).\n\nWe're sorry for the inconvenience.", 'simple-event-rsvp' ) ); ?></textarea>
 						<p class="description">
 							<?php esc_html_e( 'Placeholders:', 'simple-event-rsvp' ); ?>
-							<code>{name}</code> <code>{event}</code> <code>{date}</code> <code>{people}</code> <code>{status}</code> <code>{event_link}</code> <code>{manage_link}</code> <code>{cancel_link}</code>
+							<code>{name}</code> <code>{event}</code> <code>{date}</code> <code>{people}</code> <code>{status}</code> <code>{event_link}</code> <code>{cancel_link}</code>
 						</p>
 					</td>
 				</tr>

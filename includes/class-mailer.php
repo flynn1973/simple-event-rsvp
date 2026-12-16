@@ -37,7 +37,7 @@ final class Mailer {
 	/** @return array{subject:string,body:string} */
 	public static function default_template( string $key ): array {
 		$closing = __( "Best regards\n{site}", 'simple-event-rsvp' );
-		$links   = __( "View or change your registration:\n{manage_link}\n\nCan't make it after all? Cancel your registration here:\n{cancel_link}", 'simple-event-rsvp' );
+		$links   = __( "Can't make it after all? Cancel your registration here:\n{cancel_link}", 'simple-event-rsvp' );
 
 		return match ( $key ) {
 			// No {name} or {details} here: they come from whoever filled in the form, and this
@@ -52,7 +52,7 @@ final class Mailer {
 			],
 			'waitlist'  => [
 				'subject' => __( '[{site}] Waitlist: {event}', 'simple-event-rsvp' ),
-				'body'    => __( "Hi {name},\n\nthank you for your interest in {event}. The event is currently fully booked, so we have put you on the waitlist (number of people: {people}).\n\nAs soon as a spot becomes available, you will move up automatically and we will let you know by email.\n\nDate: {date}\nEvent page: {event_link}\n\nView your registration:\n{manage_link}\n\nNo longer interested? Leave the waitlist here:\n{cancel_link}", 'simple-event-rsvp' ) . "\n\n" . $closing,
+				'body'    => __( "Hi {name},\n\nthank you for your interest in {event}. The event is currently fully booked, so we have put you on the waitlist (number of people: {people}).\n\nAs soon as a spot becomes available, you will move up automatically and we will let you know by email.\n\nDate: {date}\nEvent page: {event_link}\n\nNo longer interested? Leave the waitlist here:\n{cancel_link}", 'simple-event-rsvp' ) . "\n\n" . $closing,
 			],
 			'promoted'  => [
 				'subject' => __( '[{site}] A spot opened up: {event}', 'simple-event-rsvp' ),
@@ -105,7 +105,6 @@ final class Mailer {
 			'{date}'         => __( 'Event date and time', 'simple-event-rsvp' ),
 			'{price}'        => __( 'Price per person, or "free"', 'simple-event-rsvp' ),
 			'{event_link}'   => __( 'Event page', 'simple-event-rsvp' ),
-			'{manage_link}'  => __( 'Personal link to view or change the registration', 'simple-event-rsvp' ),
 			'{cancel_link}'  => __( 'Personal link to cancel the registration', 'simple-event-rsvp' ),
 			'{site}'         => __( 'Site name', 'simple-event-rsvp' ),
 			'{confirm_link}' => __( 'Confirmation email only: link to confirm the registration', 'simple-event-rsvp' ),
@@ -120,10 +119,6 @@ final class Mailer {
 	 * Links
 	 * ---------------------------------------------------------------------
 	 */
-
-	public static function manage_url( array $a ): string {
-		return add_query_arg( 'serv_manage', $a['token'], (string) get_permalink( $a['event_id'] ) ) . '#serv-rsvp';
-	}
 
 	/** Link to the "cancel your registration" confirmation box on the event page. */
 	public static function cancel_url( array $a ): string {
@@ -280,7 +275,7 @@ final class Mailer {
 			'{date}'        => $date,
 			'{price}'       => EventSettings::price_label( $event_id ? (string) get_post_meta( $event_id, '_serv_price', true ) : '' ),
 			'{event_link}'  => $link,
-			'{manage_link}' => $has_links ? self::manage_url( $a ) : $link,
+			'{manage_link}' => $link, // Removed feature; old customised templates get the event page.
 			'{cancel_link}' => $has_links ? self::cancel_url( $a ) : $link,
 			'{site}'        => self::site_name(),
 		];
