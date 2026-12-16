@@ -16,6 +16,17 @@ msgstr ""
 msgid "Simple Event RSVP needs The Events Calendar to be installed and active."
 msgstr "Simple Event RSVP benötigt das aktivierte Plugin The Events Calendar."
 
+#. translators: 1: oldest supported version, 2: installed version
+msgid ""
+"Simple Event RSVP needs The Events Calendar %1$s or newer (installed: %2$s). "
+"Please update The Events Calendar."
+msgstr ""
+"Simple Event RSVP benötigt The Events Calendar %1$s oder neuer (installiert: "
+"%2$s). Bitte aktualisieren Sie The Events Calendar."
+
+msgid "Plugin could not be activated"
+msgstr "Das Plugin konnte nicht aktiviert werden"
+
 #: includes/class-admin.php:60 includes/class-admin.php:61
 #: includes/class-admin.php:206
 msgid "RSVP Attendees"

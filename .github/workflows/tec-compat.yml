@@ -1,6 +1,7 @@
 name: TEC compatibility
 
-# Installs WordPress with the latest The Events Calendar, installs this plugin exactly as it
+# Installs WordPress with The Events Calendar (the latest version and the oldest supported
+# one, MIN_TEC_VERSION in simple-event-rsvp.php), installs this plugin exactly as it
 # ships (git archive, like the release zip) and checks everything the plugin relies on from
 # TEC, including the event page and a real registration over HTTP.
 #
@@ -23,8 +24,29 @@ permissions:
   contents: read
 
 jobs:
+  versions:
+    name: TEC versions to test
+    runs-on: ubuntu-latest
+    outputs:
+      tec: ${{ steps.list.outputs.tec }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        env:
+          TEC_INPUT: ${{ inputs.tec_version }}
+        run: |
+          if [ -n "$TEC_INPUT" ]; then
+            [[ "$TEC_INPUT" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "::error::not a version number: $TEC_INPUT"; exit 1; }
+            echo "tec=[\"$TEC_INPUT\"]" >> "$GITHUB_OUTPUT"
+          else
+            min=$(grep -oP "const MIN_TEC_VERSION = '\K[^']+" simple-event-rsvp.php)
+            [ -n "$min" ] || { echo "::error::MIN_TEC_VERSION not found in simple-event-rsvp.php"; exit 1; }
+            echo "tec=[\"latest\",\"$min\"]" >> "$GITHUB_OUTPUT"
+          fi
+
   compat:
-    name: WordPress ${{ matrix.wp }} + TEC ${{ inputs.tec_version || 'latest' }}
+    name: WordPress ${{ matrix.wp }} + TEC ${{ matrix.tec }}
+    needs: versions
     runs-on: ubuntu-latest
     outputs:
       tec: ${{ steps.versions.outputs.tec }}
@@ -33,6 +55,7 @@ jobs:
       fail-fast: false
       matrix:
         wp: ['latest']
+        tec: ${{ fromJSON(needs.versions.outputs.tec) }}
     services:
       db:
         image: mysql:8.0
@@ -68,8 +91,8 @@ jobs:
           wp rewrite structure '/%postname%/' --quiet
           # Installed only; activated together with this plugin below. (TEC's setup wizard
           # redirects the first admin load after its activation, which stops WP-CLI.)
-          if [ -n "${{ inputs.tec_version }}" ]; then
-            wp plugin install the-events-calendar --version="${{ inputs.tec_version }}" --quiet
+          if [ "${{ matrix.tec }}" != latest ]; then
+            wp plugin install the-events-calendar --version="${{ matrix.tec }}" --quiet
           else
             wp plugin install the-events-calendar --quiet
           fi

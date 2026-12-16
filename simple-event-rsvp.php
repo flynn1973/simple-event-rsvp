@@ -23,6 +23,12 @@ const VERSION    = '1.8.1';
 const DB_VERSION = '2';
 const FILE       = __FILE__;
 
+/**
+ * Oldest The Events Calendar this plugin works with. Checked by the "TEC compatibility"
+ * workflow, which also runs against this version.
+ */
+const MIN_TEC_VERSION = '6.0.2';
+
 require_once __DIR__ . '/includes/class-db.php';
 require_once __DIR__ . '/includes/class-event-settings.php';
 require_once __DIR__ . '/includes/class-rsvp.php';
@@ -34,7 +40,33 @@ require_once __DIR__ . '/includes/class-settings.php';
 require_once __DIR__ . '/includes/class-rate-limit.php';
 require_once __DIR__ . '/includes/class-privacy.php';
 
-register_activation_hook( __FILE__, [ DB::class, 'install' ] );
+/** Why The Events Calendar can't be used (missing or too old), or '' when it can. */
+function tec_problem(): string {
+	if ( ! class_exists( 'Tribe__Events__Main' ) ) {
+		return __( 'Simple Event RSVP needs The Events Calendar to be installed and active.', 'simple-event-rsvp' );
+	}
+	$installed = defined( 'Tribe__Events__Main::VERSION' ) ? (string) \Tribe__Events__Main::VERSION : '0';
+	if ( version_compare( $installed, MIN_TEC_VERSION, '<' ) ) {
+		return sprintf(
+			/* translators: 1: oldest supported version, 2: installed version */
+			__( 'Simple Event RSVP needs The Events Calendar %1$s or newer (installed: %2$s). Please update The Events Calendar.', 'simple-event-rsvp' ),
+			MIN_TEC_VERSION,
+			$installed
+		);
+	}
+	return '';
+}
+
+register_activation_hook(
+	__FILE__,
+	static function (): void {
+		// WordPress itself makes sure TEC is active ("Requires Plugins"), but not which version.
+		if ( class_exists( 'Tribe__Events__Main' ) && '' !== tec_problem() ) {
+			wp_die( esc_html( tec_problem() ), esc_html__( 'Plugin could not be activated', 'simple-event-rsvp' ), [ 'back_link' => true ] );
+		}
+		DB::install();
+	}
+);
 
 // Bundled translations (languages/simple-event-rsvp-{locale}.mo). Files in
 // wp-content/languages/plugins/ take precedence, so they can be overridden.
@@ -48,11 +80,11 @@ add_action(
 add_action(
 	'plugins_loaded',
 	static function (): void {
-		if ( ! class_exists( 'Tribe__Events__Main' ) ) {
+		if ( '' !== tec_problem() ) {
 			add_action(
 				'admin_notices',
 				static function (): void {
-					echo '<div class="notice notice-error"><p>' . esc_html__( 'Simple Event RSVP needs The Events Calendar to be installed and active.', 'simple-event-rsvp' ) . '</p></div>';
+					echo '<div class="notice notice-error"><p>' . esc_html( tec_problem() ) . '</p></div>';
 				}
 			);
 			return;

@@ -9,7 +9,7 @@ RSVPs for The Events Calendar: capacity, waitlist, custom attendee fields, cance
 
 == Usage ==
 
-1. Activate the plugin (The Events Calendar must be active).
+1. Activate the plugin (The Events Calendar 6.0.2 or newer must be active).
 2. Edit an event, open the "RSVP" box and tick "Enable RSVP for this event".
 3. Set capacity (0 = unlimited), waitlist, people per RSVP, an optional RSVP window,
    extra fields and an optional organizer notification address.
