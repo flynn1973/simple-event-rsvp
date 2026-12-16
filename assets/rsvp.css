@@ -19,6 +19,7 @@
 .serv-rsvp__msg--ok { border-color: #2e7d32; background: #edf7ee; }
 .serv-rsvp__msg--info { border-color: #1565c0; background: #eaf2fb; }
 .serv-rsvp__msg--error { border-color: #c62828; background: #fdecea; }
+.serv-rsvp__info { margin: 0 0 1em; }
 .serv-rsvp__bring { margin: 0 0 1em; }
 .serv-rsvp__extra { margin: .5em 0 0 1.75em; }
 .serv-rsvp__bring-toggle:not(:checked) ~ .serv-rsvp__extra { display: none; }

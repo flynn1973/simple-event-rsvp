@@ -41,6 +41,16 @@ test(
 );
 
 test(
+	'info lines are text, never required, and do not make field labels unique',
+	static function (): void {
+		$f = EventSettings::parse_fields( "Phone\nPhone | INFO | required\nPlease bring a cup <b>now</b>. | info\nPhone" );
+		check_same( [ 'Phone', 'Phone', 'Please bring a cup now.', 'Phone (2)' ], array_column( $f, 'label' ) );
+		check_same( [ 'text', 'info', 'info', 'text' ], array_column( $f, 'type' ) );
+		check_same( [ false, false, false, false ], array_column( $f, 'required' ) );
+	}
+);
+
+test(
 	'RSVP window: not yet open, open, closed by date, closed by event end',
 	static function (): void {
 		$GLOBALS['__now'] = strtotime( '2026-06-01 12:00:00 UTC' );

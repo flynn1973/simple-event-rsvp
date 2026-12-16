@@ -88,7 +88,8 @@ final class EventSettings {
 
 	/**
 	 * One field per line: "Label | type | required".
-	 * type: text (default), textarea, checkbox, select:Option A,Option B
+	 * type: text (default), textarea, checkbox, select:Option A,Option B, info
+	 * An "info" line is no field: its text is shown at that place in the form and nothing is stored.
 	 *
 	 * @return list<array{label:string,type:string,options:list<string>,required:bool}>
 	 */
@@ -112,7 +113,16 @@ final class EventSettings {
 				$type    = $options ? 'select' : 'text';
 			} else {
 				$spec = strtolower( $spec );
-				$type = in_array( $spec, [ 'text', 'textarea', 'checkbox' ], true ) ? $spec : 'text';
+				$type = in_array( $spec, [ 'text', 'textarea', 'checkbox', 'info' ], true ) ? $spec : 'text';
+			}
+			if ( 'info' === $type ) {
+				$out[] = [
+					'label'    => $label,
+					'type'     => 'info',
+					'options'  => [],
+					'required' => false,
+				];
+				continue; // Not an answer, so it takes no label from the fields below.
 			}
 			// Answers are stored by label, so labels must be unique: "Phone", "Phone (2)", ...
 			$base = $label;
@@ -289,8 +299,8 @@ final class EventSettings {
 			<tr>
 				<th scope="row"><label for="serv_fields"><?php esc_html_e( 'Extra attendee fields', 'simple-event-rsvp' ); ?></label></th>
 				<td>
-					<textarea id="serv_fields" name="serv_fields" rows="5" class="large-text code" placeholder="Phone | text | required&#10;Dietary needs | select:None,Vegetarian,Vegan&#10;Comments | textarea&#10;I agree to the privacy policy | checkbox | required"><?php echo esc_textarea( $s['fields_raw'] ); ?></textarea>
-					<p class="description"><?php esc_html_e( 'One field per line: Label | type | required. Types: text, textarea, checkbox, select:Option A,Option B. Name and email are always asked.', 'simple-event-rsvp' ); ?></p>
+					<textarea id="serv_fields" name="serv_fields" rows="5" class="large-text code" placeholder="Phone | text | required&#10;Please bring your own cup. | info&#10;Dietary needs | select:None,Vegetarian,Vegan&#10;Comments | textarea&#10;I agree to the privacy policy | checkbox | required"><?php echo esc_textarea( $s['fields_raw'] ); ?></textarea>
+					<p class="description"><?php esc_html_e( 'One field per line: Label | type | required. Types: text, textarea, checkbox, select:Option A,Option B. With the type info, the text is only shown in the form at that place (no input). Name and email are always asked.', 'simple-event-rsvp' ); ?></p>
 				</td>
 			</tr>
 			<tr>

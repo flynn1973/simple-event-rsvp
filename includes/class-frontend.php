@@ -386,6 +386,10 @@ final class Frontend {
 
 	private function render_custom_fields( array $fields ): void {
 		foreach ( $fields as $i => $f ) {
+			if ( 'info' === $f['type'] ) {
+				echo '<p class="serv-rsvp__info">' . esc_html( $f['label'] ) . '</p>';
+				continue;
+			}
 			$name = 'serv_f[' . $i . ']';
 			$req  = $f['required'] ? ' required' : '';
 			$star = $f['required'] ? ' <span aria-hidden="true">*</span>' : '';
@@ -750,6 +754,9 @@ final class Frontend {
 		$posted = isset( $_POST['serv_f'] ) && is_array( $_POST['serv_f'] ) ? wp_unslash( $_POST['serv_f'] ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- sanitised per field below.
 		$out    = [];
 		foreach ( $defs as $i => $f ) {
+			if ( 'info' === $f['type'] ) {
+				continue; // Text in the form, not a question.
+			}
 			$raw = $posted[ $i ] ?? '';
 			$raw = is_string( $raw ) ? $raw : '';
 			$val = match ( $f['type'] ) {

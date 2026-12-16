@@ -447,10 +447,13 @@ msgstr "Zusätzliche Felder"
 #: includes/class-event-settings.php:293
 msgid ""
 "One field per line: Label | type | required. Types: text, textarea, "
-"checkbox, select:Option A,Option B. Name and email are always asked."
+"checkbox, select:Option A,Option B. With the type info, the text is only "
+"shown in the form at that place (no input). Name and email are always asked."
 msgstr ""
 "Ein Feld pro Zeile: Bezeichnung | Typ | required. Typen: text, textarea, "
-"checkbox, select:Option A,Option B. Name und E-Mail werden immer abgefragt."
+"checkbox, select:Option A,Option B. Mit dem Typ info wird der Text nur an "
+"dieser Stelle im Formular angezeigt (ohne Eingabe). Name und E-Mail werden "
+"immer abgefragt."
 
 #: includes/class-event-settings.php:297
 msgid "Notify organizer"

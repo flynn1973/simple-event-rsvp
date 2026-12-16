@@ -413,7 +413,8 @@ msgstr ""
 #: includes/class-event-settings.php:293
 msgid ""
 "One field per line: Label | type | required. Types: text, textarea, "
-"checkbox, select:Option A,Option B. Name and email are always asked."
+"checkbox, select:Option A,Option B. With the type info, the text is only "
+"shown in the form at that place (no input). Name and email are always asked."
 msgstr ""
 
 #: includes/class-event-settings.php:297

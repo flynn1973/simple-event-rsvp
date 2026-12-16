@@ -472,7 +472,7 @@ final class Admin {
 		}
 
 		$rows   = DB::for_event( $event_id );
-		$labels = array_column( EventSettings::get( $event_id )['fields'], 'label' );
+		$labels = array_column( array_filter( EventSettings::get( $event_id )['fields'], static fn( array $f ): bool => 'info' !== $f['type'] ), 'label' );
 		foreach ( $rows as $r ) { // Keep data from fields that were renamed or removed later.
 			foreach ( array_keys( $r['fields'] ) as $label ) {
 				if ( ! in_array( $label, $labels, true ) ) {
