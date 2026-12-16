@@ -78,7 +78,27 @@ $serv_check( in_array( 'queued_at', (array) $wpdb->get_col( "SHOW COLUMNS FROM {
 echo "Events created through TEC's API\n";
 
 $start = gmdate( 'Y-m-d', strtotime( '+14 days' ) );
-$make  = static function ( string $title, string $content ) use ( $start ): int {
+// TEC's current API (tribe_events() ORM) first: it also fills TEC's own tables
+// (wp_tec_occurrences), which all event queries now join. tribe_create_event() is the
+// older API and is only used if the ORM is missing.
+$make = static function ( string $title, string $content ) use ( $start, $serv_info ): int {
+	if ( function_exists( 'tribe_events' ) ) {
+		$post = tribe_events()->set_args(
+			[
+				'title'      => $title,
+				'content'    => $content,
+				'status'     => 'publish',
+				'all_day'    => true,
+				'start_date' => $start . ' 00:00:00',
+				'end_date'   => $start . ' 23:59:59',
+				'timezone'   => 'UTC',
+			]
+		)->create();
+		if ( $post instanceof WP_Post ) {
+			return $post->ID;
+		}
+		$serv_info( 'tribe_events()->create() failed, trying tribe_create_event()' );
+	}
 	if ( function_exists( 'tribe_create_event' ) ) {
 		return (int) tribe_create_event(
 			[
@@ -90,19 +110,6 @@ $make  = static function ( string $title, string $content ) use ( $start ): int 
 				'EventEndDate'   => $start,
 			]
 		);
-	}
-	if ( function_exists( 'tribe_events' ) ) {
-		$post = tribe_events()->set_args(
-			[
-				'title'      => $title,
-				'content'    => $content,
-				'status'     => 'publish',
-				'all_day'    => true,
-				'start_date' => $start . ' 00:00:00',
-				'end_date'   => $start . ' 23:59:59',
-			]
-		)->create();
-		return $post instanceof WP_Post ? $post->ID : 0;
 	}
 	return 0;
 };
@@ -125,6 +132,11 @@ foreach ( $events as $kind => $id ) {
 	$serv_check( '' !== $end_utc && strtotime( $end_utc . ' UTC' ) > time(), "{$kind}: _EventEndDateUTC is set and in the future ({$end_utc})" );
 	$date = function_exists( 'tribe_get_start_date' ) ? wp_strip_all_tags( (string) tribe_get_start_date( $id, true ) ) : '';
 	$serv_check( '' !== trim( $date ), "{$kind}: tribe_get_start_date() returns a date ({$date})" );
+	$occ_table = $wpdb->prefix . 'tec_occurrences';
+	if ( $occ_table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $occ_table ) ) ) {
+		$occ = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$occ_table} WHERE post_id = %d", $id ) );
+		$serv_check( $occ > 0, "{$kind}: TEC stored an occurrence ({$occ}); TEC's event queries need it" );
+	}
 
 	update_post_meta( $id, '_serv_enabled', '1' );
 	update_post_meta( $id, '_serv_capacity', 5 );
