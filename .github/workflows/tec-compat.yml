@@ -59,28 +59,31 @@ jobs:
           coverage: none
           tools: wp-cli
 
-      - name: Install WordPress and The Events Calendar
+      - name: Install WordPress and download The Events Calendar
         run: |
           mkdir -p "$WP_DIR" && cd "$WP_DIR"
           wp core download --version="${{ matrix.wp }}" --quiet
           wp config create --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1 --skip-check --quiet
           wp core install --url="$WP_URL" --title="RSVP compat" --admin_user=admin --admin_password=admin --admin_email=admin@example.com --skip-email --quiet
           wp rewrite structure '/%postname%/' --quiet
+          # Installed only; activated together with this plugin below. (TEC's setup wizard
+          # redirects the first admin load after its activation, which stops WP-CLI.)
           if [ -n "${{ inputs.tec_version }}" ]; then
-            wp plugin install the-events-calendar --version="${{ inputs.tec_version }}" --activate --quiet
+            wp plugin install the-events-calendar --version="${{ inputs.tec_version }}" --quiet
           else
-            wp plugin install the-events-calendar --activate --quiet
+            wp plugin install the-events-calendar --quiet
           fi
 
-      - name: Install Simple Event RSVP (as shipped)
+      - name: Install Simple Event RSVP (as shipped) and activate both plugins
         run: |
           mkdir -p "$WP_DIR/wp-content/plugins/simple-event-rsvp"
           git archive HEAD | tar -x -C "$WP_DIR/wp-content/plugins/simple-event-rsvp"
-          ls -la "$WP_DIR/wp-content/plugins/simple-event-rsvp"
           cd "$WP_DIR"
-          wp plugin activate simple-event-rsvp --debug=bootstrap 2>&1 | grep -vE '^Debug \(bootstrap\)' || true
+          wp plugin activate the-events-calendar simple-event-rsvp
           wp plugin list --fields=name,status,version
-          wp plugin is-active simple-event-rsvp || { echo "::error::Simple Event RSVP is not active"; exit 1; }
+          for p in the-events-calendar simple-event-rsvp; do
+            wp plugin is-active "$p" || { echo "::error::$p is not active"; exit 1; }
+          done
           wp rewrite flush --quiet
 
       - name: Versions
