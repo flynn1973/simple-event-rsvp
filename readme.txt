@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Requires PHP: 8.1
 Requires Plugins: the-events-calendar
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPLv2 or later
 
 RSVPs for The Events Calendar: capacity, waitlist, custom attendee fields, cancellation links, attendee admin and CSV export.
@@ -120,6 +120,13 @@ Cache Enabler and similar, and with CDNs:
   settings page shows which address is detected for you.
 
 == Changelog ==
+
+= 1.6.1 =
+* Fixed: the RSVP form did not appear on events created with the block editor. The Events
+  Calendar renders those with its own template, outside the WordPress loop; the form is
+  now added after TEC's event content block. Found by the new weekly compatibility check.
+* Development: weekly compatibility check against the latest The Events Calendar
+  (see README.md).
 
 = 1.6.0 =
 * Changed: "Move to waitlist" in the attendee list puts the person at the back of the
