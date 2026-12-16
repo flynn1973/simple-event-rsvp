@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Requires PHP: 8.1
 Requires Plugins: the-events-calendar
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv2 or later
 
 RSVPs for The Events Calendar: capacity, waitlist, custom attendee fields, cancellation links, attendee admin and CSV export.
@@ -122,6 +122,14 @@ Cache Enabler and similar, and with CDNs:
   settings page shows which address is detected for you.
 
 == Changelog ==
+
+= 1.8.0 =
+* New: emails are sent as HTML: a simple card layout with the site name, paragraphs and
+  clickable links, plus a plain-text version for mail apps that don't show HTML. The
+  templates are still edited as plain text. Filters: serv_html_mail (false = plain-text
+  emails as before) and serv_mail_accent_color.
+* Changed: the serv_mail filter gets the HTML in "body" and the plain text in the new
+  "text" key. Code that changed "body" now receives HTML.
 
 = 1.7.0 =
 * New: price per event, in the RSVP box (per person). The currency is set once under
