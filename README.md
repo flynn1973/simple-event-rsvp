@@ -60,6 +60,19 @@ composer phpcs
 
 GitHub Actions runs all of these on every push and pull request.
 
+### Compatibility with The Events Calendar
+
+The plugin relies on a few parts of The Events Calendar (its post type, capability,
+single-event template hook, event date meta and `tribe_get_start_date()`). The
+**TEC compatibility** workflow installs WordPress with the latest TEC, installs this plugin
+as it ships, checks each of those, and then opens the test events' pages and submits a real
+registration over HTTP.
+
+It runs on every push, can be started by hand for a specific TEC version (*Actions →
+TEC compatibility → Run workflow*), and runs **every Monday**, so new TEC releases are
+caught even when nothing changes here. If the weekly run fails, it opens an issue
+labelled `tec-compat`.
+
 ## License
 
 GPL-2.0-or-later. See [`LICENSE`](LICENSE) for the full text of the GNU General Public

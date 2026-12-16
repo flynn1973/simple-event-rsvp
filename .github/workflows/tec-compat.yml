@@ -1,0 +1,132 @@
+name: TEC compatibility
+
+# Installs WordPress with the latest The Events Calendar, installs this plugin exactly as it
+# ships (git archive, like the release zip) and checks everything the plugin relies on from
+# TEC, including the event page and a real registration over HTTP.
+#
+# Runs weekly so new TEC releases are caught even when nothing changes here. When a
+# scheduled run fails, an issue labelled "tec-compat" is opened (or updated).
+
+on:
+  schedule:
+    - cron: '17 5 * * 1' # Mondays 05:17 UTC
+  workflow_dispatch:
+    inputs:
+      tec_version:
+        description: 'The Events Calendar version (blank = latest)'
+        required: false
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compat:
+    name: WordPress ${{ matrix.wp }} + TEC ${{ inputs.tec_version || 'latest' }}
+    runs-on: ubuntu-latest
+    outputs:
+      tec: ${{ steps.versions.outputs.tec }}
+      wp: ${{ steps.versions.outputs.wp }}
+    strategy:
+      fail-fast: false
+      matrix:
+        wp: ['latest']
+    services:
+      db:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      WP_DIR: /tmp/wordpress
+      WP_URL: http://127.0.0.1:8080
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli
+          coverage: none
+          tools: wp-cli
+
+      - name: Install WordPress and The Events Calendar
+        run: |
+          mkdir -p "$WP_DIR" && cd "$WP_DIR"
+          wp core download --version="${{ matrix.wp }}" --quiet
+          wp config create --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1 --skip-check --quiet
+          wp core install --url="$WP_URL" --title="RSVP compat" --admin_user=admin --admin_password=admin --admin_email=admin@example.com --skip-email --quiet
+          wp rewrite structure '/%postname%/' --quiet
+          if [ -n "${{ inputs.tec_version }}" ]; then
+            wp plugin install the-events-calendar --version="${{ inputs.tec_version }}" --activate --quiet
+          else
+            wp plugin install the-events-calendar --activate --quiet
+          fi
+
+      - name: Install Simple Event RSVP (as shipped)
+        run: |
+          mkdir -p "$WP_DIR/wp-content/plugins/simple-event-rsvp"
+          git archive HEAD | tar -x -C "$WP_DIR/wp-content/plugins/simple-event-rsvp"
+          cd "$WP_DIR" && wp plugin activate simple-event-rsvp
+          wp rewrite flush --quiet
+
+      - name: Versions
+        id: versions
+        run: |
+          cd "$WP_DIR"
+          tec=$(wp plugin get the-events-calendar --field=version)
+          wp=$(wp core version)
+          echo "tec=$tec" >> "$GITHUB_OUTPUT"
+          echo "wp=$wp" >> "$GITHUB_OUTPUT"
+          echo "### Tested with WordPress $wp and The Events Calendar $tec" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check TEC integration points
+        run: cd "$WP_DIR" && wp eval-file "$GITHUB_WORKSPACE/tests/tec-compat/check.php" /tmp/serv-urls.txt
+
+      - name: Check event pages and registration over HTTP
+        run: |
+          cd "$WP_DIR"
+          wp server --host=127.0.0.1 --port=8080 > /tmp/wp-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null "$WP_URL/" && break; sleep 1; done
+          bash "$GITHUB_WORKSPACE/tests/tec-compat/http-check.sh" /tmp/serv-urls.txt "$WP_DIR"
+
+      - name: PHP errors and warnings from the test site
+        if: always()
+        run: |
+          grep -iE 'PHP (Fatal|Warning|Deprecated|Notice)|simple-event-rsvp' /tmp/wp-server.log || echo "none"
+
+  report:
+    name: Open an issue if the weekly check fails
+    needs: compat
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the "tec-compat" issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TEC: ${{ needs.compat.outputs.tec }}
+          WPV: ${{ needs.compat.outputs.wp }}
+        run: |
+          gh label create tec-compat --color D93F0B --description "Compatibility with The Events Calendar" 2>/dev/null || true
+          body="The weekly compatibility check failed with The Events Calendar ${TEC:-?} on WordPress ${WPV:-?}.
+
+          Run: $RUN_URL"
+          existing=$(gh issue list --label tec-compat --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --label tec-compat --title "Compatibility check failed with The Events Calendar ${TEC:-latest}" --body "$body"
+          fi
