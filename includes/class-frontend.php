@@ -20,6 +20,7 @@ final class Frontend {
 		add_shortcode( 'event_rsvp', [ $this, 'shortcode' ] );
 		add_action( 'tribe_events_single_event_after_the_meta', [ $this, 'auto_render' ] );
 		add_filter( 'the_content', [ $this, 'append_to_block_events' ], 20 );
+		add_action( 'tribe_template_after_include:events/single-event/content', [ $this, 'after_tec_block_content' ], 10, 3 );
 		add_action( 'wp_enqueue_scripts', [ $this, 'register_assets' ] );
 		add_action( 'template_redirect', [ $this, 'maybe_nocache' ], 0 );
 		add_action( 'wp_head', [ $this, 'maybe_referrer_meta' ], 1 );
@@ -167,6 +168,27 @@ final class Frontend {
 			return $content;
 		}
 		return $content . $this->render( $post->ID );
+	}
+
+	/**
+	 * Block-editor events as rendered by The Events Calendar: TEC prints them with its own
+	 * template (single-event-blocks), outside the WordPress loop, so the_content above
+	 * doesn't add the form there. Add it right after TEC's event content block instead.
+	 *
+	 * @param string $file     Template file (unused).
+	 * @param mixed  $name     Template name (unused).
+	 * @param mixed  $template TEC template object; holds the event's post_id.
+	 */
+	public function after_tec_block_content( $file = '', $name = '', $template = null ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- hook signature.
+		if ( ! apply_filters( 'serv_auto_insert', true ) ) {
+			return;
+		}
+		$post_id = is_object( $template ) && method_exists( $template, 'get' ) ? (int) $template->get( 'post_id' ) : 0;
+		$post_id = $post_id ? $post_id : (int) get_the_ID();
+		if ( ! $post_id || has_shortcode( (string) get_post_field( 'post_content', $post_id ), 'event_rsvp' ) ) {
+			return;
+		}
+		echo $this->render( $post_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts.
 	}
 
 	public function render( int $event_id ): string {

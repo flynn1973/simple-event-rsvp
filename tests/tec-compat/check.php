@@ -64,11 +64,17 @@ if ( is_dir( $tec_dir ) ) {
 }
 $serv_check( $hook_seen, 'TEC templates still fire tribe_events_single_event_after_the_meta' );
 
+// Block-editor events: TEC's block template includes single-event/content through its
+// template class, which fires tribe_template_after_include:events/single-event/content.
+$serv_check( is_file( $tec_dir . '/src/views/single-event/content.php' ), 'TEC block template part single-event/content.php exists' );
+$serv_check( str_contains( (string) @file_get_contents( $tec_dir . '/common/src/Tribe/Template.php' ), 'tribe_template_after_include:{$hook_name}' ), 'TEC template class fires tribe_template_after_include:<template> actions' );
+
 // ---------------------------------------------------------------------------------------
 echo "Simple Event RSVP booted\n";
 
 $serv_check( class_exists( 'SimpleEventRSVP\Frontend' ), 'plugin classes are loaded' );
 $serv_check( false !== has_action( 'tribe_events_single_event_after_the_meta' ), 'form is hooked into the single-event template' );
+$serv_check( false !== has_action( 'tribe_template_after_include:events/single-event/content' ), 'form is hooked into the block single-event template' );
 global $wpdb;
 $table = $wpdb->prefix . 'serv_attendees';
 $serv_check( $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ), 'attendee table was created on activation' );
