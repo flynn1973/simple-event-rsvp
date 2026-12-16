@@ -81,3 +81,35 @@ test(
 		check_same( '€', EventSettings::currency() );
 	}
 );
+
+test(
+	'date and 24-hour time fields are joined; invalid input is dropped',
+	static function (): void {
+		check_same( '2026-06-02T18:30', EventSettings::join_local( '2026-06-02', '18:30', '00:00' ) );
+		check_same( '2026-06-02T09:05', EventSettings::join_local( '2026-06-02', '9:5', '00:00' ) );
+		check_same( '2026-06-02T09:30', EventSettings::join_local( '2026-06-02', '0930', '00:00' ) );
+		check_same( '2026-06-02T07:00', EventSettings::join_local( '2026-06-02', '7', '00:00' ) );
+		check_same( '2026-06-02T23:59', EventSettings::join_local( '2026-06-02', '', '23:59' ) );
+		check_same( '', EventSettings::join_local( '', '18:30', '00:00' ) );
+		check_same( '', EventSettings::join_local( '2026-06-02', '25:00', '00:00' ) );
+		check_same( '', EventSettings::join_local( '2026-06-02', '6 pm', '00:00' ) );
+		check_same( '', EventSettings::join_local( '2026-02-30', '10:00', '00:00' ) );
+	}
+);
+
+test(
+	'registration closes the set number of hours before the event starts',
+	static function (): void {
+		set_meta( 9, [ '_EventStartDateUTC' => '2026-06-03 18:00:00' ] );
+		$s                = [ 'opens' => '', 'closes' => '', 'close_hours' => 24 ];
+		$GLOBALS['__now'] = strtotime( '2026-06-02 17:59:00 UTC' );
+		check_same( 'open', EventSettings::window_state( 9, $s ) );
+		$GLOBALS['__now'] = strtotime( '2026-06-02 18:00:00 UTC' );
+		check_same( 'closed', EventSettings::window_state( 9, $s ) );
+		$s['close_hours'] = 0;
+		check_same( 'open', EventSettings::window_state( 9, $s ) );
+		// An earlier closing date still wins.
+		$s = [ 'opens' => '', 'closes' => '2026-06-01T12:00', 'close_hours' => 2 ];
+		check_same( 'closed', EventSettings::window_state( 9, $s ) );
+	}
+);

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Simple Event RSVP 1.6.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 19:34+0100\n"
+"POT-Creation-Date: 2026-12-16 19:42+0100\n"
 "PO-Revision-Date: 2026-12-16 17:00+0100\n"
 "Language: de_CH\n"
 "MIME-Version: 1.0\n"
@@ -326,43 +326,51 @@ msgstr "Diese Anmeldung löschen?"
 msgid "Cancelled"
 msgstr "Storniert"
 
-#: includes/class-event-settings.php:78
+#: includes/class-event-settings.php:82
 msgid "free"
 msgstr "kostenlos"
 
 #. translators: 1: amount, 2: currency
-#: includes/class-event-settings.php:82
+#: includes/class-event-settings.php:86
 #, php-format
 msgid "%1$s %2$s"
 msgstr "%1$s %2$s"
 
-#: includes/class-event-settings.php:161 includes/class-event-settings.php:171
+#: includes/class-event-settings.php:150
+msgid "Opens"
+msgstr "Beginn"
+
+#: includes/class-event-settings.php:151
+msgid "Closes"
+msgstr "Ende"
+
+#: includes/class-event-settings.php:208 includes/class-event-settings.php:218
 msgid "RSVP"
 msgstr "Anmeldung"
 
-#: includes/class-event-settings.php:173
+#: includes/class-event-settings.php:220
 msgid "Enable RSVP for this event"
 msgstr "Anmeldungen für diese Veranstaltung aktivieren"
 
 #. translators: 1: people going, 2: people on waitlist, 3: cancelled registrations
-#: includes/class-event-settings.php:179
+#: includes/class-event-settings.php:226
 #, php-format
 msgid "Currently: %1$d going, %2$d on the waitlist, %3$d cancelled."
 msgstr "Aktuell: %1$d angemeldet, %2$d auf der Warteliste, %3$d storniert."
 
-#: includes/class-event-settings.php:185
+#: includes/class-event-settings.php:232
 msgid "View attendees"
 msgstr "Teilnehmer anzeigen"
 
-#: includes/class-event-settings.php:191
+#: includes/class-event-settings.php:238
 msgid "Capacity"
 msgstr "Kapazität"
 
-#: includes/class-event-settings.php:194
+#: includes/class-event-settings.php:241
 msgid "Total number of people. 0 = unlimited."
 msgstr "Gesamtzahl der Personen. 0 = unbegrenzt."
 
-#: includes/class-event-settings.php:195
+#: includes/class-event-settings.php:242
 msgid ""
 "Offer a waitlist when full (people are moved up automatically when spots "
 "free up)"
@@ -370,11 +378,11 @@ msgstr ""
 "Warteliste anbieten, wenn ausgebucht (Personen rücken automatisch nach, wenn "
 "Plätze frei werden)"
 
-#: includes/class-event-settings.php:199 includes/class-settings.php:143
+#: includes/class-event-settings.php:246 includes/class-settings.php:143
 msgid "Price"
 msgstr "Preis"
 
-#: includes/class-event-settings.php:202
+#: includes/class-event-settings.php:249
 msgid ""
 "Per person. Empty or 0 is shown as free. The currency is set in the RSVP "
 "settings."
@@ -382,11 +390,11 @@ msgstr ""
 "Pro Person. Leer oder 0 wird als „kostenlos“ angezeigt. Die Währung wird in "
 "den Anmeldungs-Einstellungen festgelegt."
 
-#: includes/class-event-settings.php:206
+#: includes/class-event-settings.php:253
 msgid "People per RSVP"
 msgstr "Personen pro Anmeldung"
 
-#: includes/class-event-settings.php:209
+#: includes/class-event-settings.php:256
 msgid ""
 "Maximum number of people one person can register (including themselves). "
 "Never more than the capacity."
@@ -394,30 +402,49 @@ msgstr ""
 "Maximale Anzahl an Personen, die eine Person anmelden kann (einschliesslich "
 "sich selbst). Nie mehr als die Kapazität."
 
-#: includes/class-event-settings.php:213
+#: includes/class-event-settings.php:260
 msgid "RSVP window"
 msgstr "Anmeldezeitraum"
 
-#: includes/class-event-settings.php:215
-msgid "Opens"
-msgstr "Beginn"
+#. translators: %s: "Opens" or "Closes"
+#: includes/class-event-settings.php:269
+#, php-format
+msgid "%s: time (24-hour)"
+msgstr "%s: Uhrzeit (24 Stunden)"
 
-#: includes/class-event-settings.php:217
-msgid "Closes"
-msgstr "Ende"
+#: includes/class-event-settings.php:271
+msgid "Time in 24-hour format, e.g. 18:30"
+msgstr "Uhrzeit im 24-Stunden-Format, z. B. 18:30"
 
-#: includes/class-event-settings.php:218
+#: includes/class-event-settings.php:274
 msgid ""
-"Optional, in the site time zone. RSVPs always close when the event ends."
+"Optional, in the site time zone. Time in 24-hour format (HH:MM); without a "
+"time, registration opens at 00:00 and closes at 23:59. RSVPs always close "
+"when the event ends."
 msgstr ""
-"Optional, in der Zeitzone der Website. Die Anmeldung schliesst immer mit dem "
-"Ende der Veranstaltung."
+"Optional, in der Zeitzone der Website. Uhrzeit im 24-Stunden-Format (HH:MM); "
+"ohne Uhrzeit beginnt die Anmeldung um 00:00 und endet um 23:59. Die "
+"Anmeldung schliesst immer mit dem Ende der Veranstaltung."
 
-#: includes/class-event-settings.php:222
+#. translators: %s: number input
+#: includes/class-event-settings.php:280
+#, php-format
+msgid "Close registration %s hours before the event starts"
+msgstr "Anmeldung %s Stunden vor Beginn der Veranstaltung schliessen"
+
+#: includes/class-event-settings.php:286
+msgid ""
+"0 = no early closing. If a closing date is also set, whichever comes first "
+"applies."
+msgstr ""
+"0 = kein vorzeitiges Schliessen. Ist zusätzlich ein Ende gesetzt, gilt der "
+"frühere Zeitpunkt."
+
+#: includes/class-event-settings.php:290
 msgid "Extra attendee fields"
 msgstr "Zusätzliche Felder"
 
-#: includes/class-event-settings.php:225
+#: includes/class-event-settings.php:293
 msgid ""
 "One field per line: Label | type | required. Types: text, textarea, "
 "checkbox, select:Option A,Option B. Name and email are always asked."
@@ -425,11 +452,11 @@ msgstr ""
 "Ein Feld pro Zeile: Bezeichnung | Typ | required. Typen: text, textarea, "
 "checkbox, select:Option A,Option B. Name und E-Mail werden immer abgefragt."
 
-#: includes/class-event-settings.php:229
+#: includes/class-event-settings.php:297
 msgid "Notify organizer"
 msgstr "Veranstalter benachrichtigen"
 
-#: includes/class-event-settings.php:232
+#: includes/class-event-settings.php:300
 msgid "Optional. Gets an email for every new or changed RSVP."
 msgstr ""
 "Optional. Erhält bei jeder neuen oder geänderten Anmeldung eine E-Mail."

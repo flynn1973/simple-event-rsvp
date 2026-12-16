@@ -12,6 +12,9 @@ final class EventSettings {
 
 	public const POST_TYPE = 'tribe_events';
 
+	/** Upper limit for "close X hours before the event starts" (one year). */
+	public const MAX_CLOSE_HOURS = 8760;
+
 	public static function boot(): void {
 		add_action( 'add_meta_boxes_' . self::POST_TYPE, [ self::class, 'add_meta_box' ] );
 		add_action( 'save_post_' . self::POST_TYPE, [ self::class, 'save' ] );
@@ -19,7 +22,7 @@ final class EventSettings {
 	}
 
 	/**
-	 * @return array{enabled:bool,capacity:int,waitlist:bool,max_qty:int,opens:string,closes:string,fields_raw:string,fields:array,notify:string,price:string}
+	 * @return array{enabled:bool,capacity:int,waitlist:bool,max_qty:int,opens:string,closes:string,fields_raw:string,fields:array,notify:string,price:string,close_hours:int}
 	 */
 	public static function get( int $event_id ): array {
 		$raw      = (string) get_post_meta( $event_id, '_serv_fields', true );
@@ -29,16 +32,17 @@ final class EventSettings {
 			$max_qty = min( $max_qty, $capacity ); // A group larger than the event could never get in.
 		}
 		return [
-			'enabled'    => '1' === get_post_meta( $event_id, '_serv_enabled', true ),
-			'capacity'   => $capacity,
-			'waitlist'   => '1' === get_post_meta( $event_id, '_serv_waitlist', true ),
-			'max_qty'    => $max_qty,
-			'opens'      => (string) get_post_meta( $event_id, '_serv_opens', true ),
-			'closes'     => (string) get_post_meta( $event_id, '_serv_closes', true ),
-			'fields_raw' => $raw,
-			'fields'     => self::parse_fields( $raw ),
-			'notify'     => (string) get_post_meta( $event_id, '_serv_notify', true ),
-			'price'      => self::parse_price( (string) get_post_meta( $event_id, '_serv_price', true ) ),
+			'enabled'     => '1' === get_post_meta( $event_id, '_serv_enabled', true ),
+			'capacity'    => $capacity,
+			'waitlist'    => '1' === get_post_meta( $event_id, '_serv_waitlist', true ),
+			'max_qty'     => $max_qty,
+			'opens'       => (string) get_post_meta( $event_id, '_serv_opens', true ),
+			'closes'      => (string) get_post_meta( $event_id, '_serv_closes', true ),
+			'fields_raw'  => $raw,
+			'fields'      => self::parse_fields( $raw ),
+			'notify'      => (string) get_post_meta( $event_id, '_serv_notify', true ),
+			'close_hours' => min( self::MAX_CLOSE_HOURS, max( 0, (int) get_post_meta( $event_id, '_serv_close_hours', true ) ) ),
+			'price'       => self::parse_price( (string) get_post_meta( $event_id, '_serv_price', true ) ),
 		];
 	}
 
@@ -136,6 +140,41 @@ final class EventSettings {
 		return $dt ?: null;
 	}
 
+	/**
+	 * The two ends of the RSVP window: label, and the time used when only a date is given.
+	 *
+	 * @return array<'opens'|'closes',array{string,string}>
+	 */
+	private static function window_fields(): array {
+		return [
+			'opens'  => [ __( 'Opens', 'simple-event-rsvp' ), '00:00' ],
+			'closes' => [ __( 'Closes', 'simple-event-rsvp' ), '23:59' ],
+		];
+	}
+
+	/**
+	 * Combine a date field (Y-m-d) and a 24-hour time field into the stored "Y-m-d\TH:i".
+	 * The time may be "9", "9:5", "0930" or "09:30"; an empty time uses $default_time.
+	 * Returns "" when there is no date or the input is not a valid date and time.
+	 */
+	public static function join_local( string $date, string $time, string $default_time ): string {
+		$date = trim( $date );
+		$time = trim( $time );
+		if ( '' === $date ) {
+			return '';
+		}
+		if ( '' === $time ) {
+			$time = $default_time;
+		} elseif ( preg_match( '/^(\d{1,2})(?:[:.h]?(\d{1,2}))?$/', $time, $m ) ) {
+			$time = sprintf( '%02d:%02d', (int) $m[1], (int) ( $m[2] ?? 0 ) );
+		} else {
+			return '';
+		}
+		$value = $date . 'T' . $time;
+		$dt    = self::parse_local( $value );
+		return $dt && $dt->format( 'Y-m-d\TH:i' ) === $value ? $value : ''; // Rejects impossible times and dates such as 25 o'clock or 30 February.
+	}
+
 	/** @return 'open'|'not_yet'|'closed' */
 	public static function window_state( int $event_id, array $s ): string {
 		$now    = current_datetime();
@@ -146,6 +185,14 @@ final class EventSettings {
 		}
 		if ( $closes && $now > $closes ) {
 			return 'closed';
+		}
+		$hours = (int) ( $s['close_hours'] ?? 0 );
+		$start = (string) get_post_meta( $event_id, '_EventStartDateUTC', true );
+		if ( $hours > 0 && '' !== $start ) {
+			$start_ts = strtotime( $start . ' UTC' );
+			if ( false !== $start_ts && $now->getTimestamp() >= $start_ts - $hours * HOUR_IN_SECONDS ) {
+				return 'closed';
+			}
 		}
 		$end = (string) get_post_meta( $event_id, '_EventEndDateUTC', true );
 		if ( '' !== $end ) {
@@ -212,10 +259,31 @@ final class EventSettings {
 			<tr>
 				<th scope="row"><?php esc_html_e( 'RSVP window', 'simple-event-rsvp' ); ?></th>
 				<td>
-					<label><?php esc_html_e( 'Opens', 'simple-event-rsvp' ); ?> <input type="datetime-local" name="serv_opens" value="<?php echo esc_attr( $s['opens'] ); ?>"></label>
-					&nbsp;
-					<label><?php esc_html_e( 'Closes', 'simple-event-rsvp' ); ?> <input type="datetime-local" name="serv_closes" value="<?php echo esc_attr( $s['closes'] ); ?>"></label>
-					<p class="description"><?php esc_html_e( 'Optional, in the site time zone. RSVPs always close when the event ends.', 'simple-event-rsvp' ); ?></p>
+					<?php foreach ( self::window_fields() as $key => [ $label, $default_time ] ) : ?>
+						<?php $dt = self::parse_local( $s[ $key ] ); ?>
+						<span style="display:inline-block;margin:0 1.5em .5em 0">
+							<label for="serv_<?php echo esc_attr( $key ); ?>_date"><?php echo esc_html( $label ); ?></label>
+							<input type="date" id="serv_<?php echo esc_attr( $key ); ?>_date" name="serv_<?php echo esc_attr( $key ); ?>_date" value="<?php echo esc_attr( $dt ? $dt->format( 'Y-m-d' ) : '' ); ?>">
+							<?php
+							/* translators: %s: "Opens" or "Closes" */
+							$time_label = sprintf( __( '%s: time (24-hour)', 'simple-event-rsvp' ), $label );
+							?>
+							<input type="text" name="serv_<?php echo esc_attr( $key ); ?>_time" value="<?php echo esc_attr( $dt ? $dt->format( 'H:i' ) : '' ); ?>" size="5" maxlength="5" inputmode="numeric" pattern="([01]?[0-9]|2[0-3])(:?[0-5][0-9])?" placeholder="<?php echo esc_attr( $default_time ); ?>" title="<?php esc_attr_e( 'Time in 24-hour format, e.g. 18:30', 'simple-event-rsvp' ); ?>" aria-label="<?php echo esc_attr( $time_label ); ?>">
+						</span>
+					<?php endforeach; ?>
+					<p class="description"><?php esc_html_e( 'Optional, in the site time zone. Time in 24-hour format (HH:MM); without a time, registration opens at 00:00 and closes at 23:59. RSVPs always close when the event ends.', 'simple-event-rsvp' ); ?></p>
+					<p>
+						<label>
+							<?php
+							printf(
+								/* translators: %s: number input */
+								esc_html__( 'Close registration %s hours before the event starts', 'simple-event-rsvp' ),
+								'<input type="number" min="0" max="' . esc_attr( (string) self::MAX_CLOSE_HOURS ) . '" step="1" class="small-text" name="serv_close_hours" value="' . esc_attr( (string) $s['close_hours'] ) . '">'
+							);
+							?>
+						</label>
+					</p>
+					<p class="description"><?php esc_html_e( '0 = no early closing. If a closing date is also set, whichever comes first applies.', 'simple-event-rsvp' ); ?></p>
 				</td>
 			</tr>
 			<tr>
@@ -257,9 +325,16 @@ final class EventSettings {
 		}
 		update_post_meta( $post_id, '_serv_max_qty', min( 50, max( 1, absint( $_POST['serv_max_qty'] ?? 1 ) ) ) );
 
-		foreach ( [ 'opens', 'closes' ] as $key ) {
-			$val = sanitize_text_field( wp_unslash( $_POST[ 'serv_' . $key ] ?? '' ) );
-			update_post_meta( $post_id, '_serv_' . $key, self::parse_local( $val ) ? $val : '' );
+		foreach ( self::window_fields() as $key => [ , $default_time ] ) {
+			$date = sanitize_text_field( wp_unslash( $_POST[ 'serv_' . $key . '_date' ] ?? '' ) );
+			$time = sanitize_text_field( wp_unslash( $_POST[ 'serv_' . $key . '_time' ] ?? '' ) );
+			update_post_meta( $post_id, '_serv_' . $key, self::join_local( $date, $time, $default_time ) );
+		}
+		$close_hours = min( self::MAX_CLOSE_HOURS, absint( $_POST['serv_close_hours'] ?? 0 ) );
+		if ( $close_hours > 0 ) {
+			update_post_meta( $post_id, '_serv_close_hours', $close_hours );
+		} else {
+			delete_post_meta( $post_id, '_serv_close_hours' );
 		}
 
 		update_post_meta( $post_id, '_serv_fields', sanitize_textarea_field( wp_unslash( $_POST['serv_fields'] ?? '' ) ) );
