@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Requires PHP: 8.1
 Requires Plugins: the-events-calendar
-Stable tag: 1.8.1
+Stable tag: 1.8.2
 License: GPLv2 or later
 
 RSVPs for The Events Calendar: capacity, waitlist, custom attendee fields, cancellation links, attendee admin and CSV export.
@@ -122,6 +122,14 @@ Cache Enabler and similar, and with CDNs:
   settings page shows which address is detected for you.
 
 == Changelog ==
+
+= 1.8.2 =
+* Fixed: with The Events Calendar before 6.17 on a block theme (such as WordPress 7.2's
+  default theme), events made in the classic editor showed no RSVP form and no price.
+  Block-editor events were not affected.
+* New: requires The Events Calendar 6.0.2 or newer. With an older version the plugin
+  can't be activated; if TEC is downgraded later, the plugin stays off and shows a notice.
+* Development: the compatibility check also runs against the oldest supported TEC.
 
 = 1.8.1 =
 * New: info lines in the extra attendee fields. A line like
