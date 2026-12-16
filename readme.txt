@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Requires PHP: 8.1
 Requires Plugins: the-events-calendar
-Stable tag: 1.6.1
+Stable tag: 1.7.0
 License: GPLv2 or later
 
 RSVPs for The Events Calendar: capacity, waitlist, custom attendee fields, cancellation links, attendee admin and CSV export.
@@ -119,6 +119,23 @@ Cache Enabler and similar, and with CDNs:
   settings page shows which address is detected for you.
 
 == Changelog ==
+
+= 1.7.0 =
+* New: price per event, in the RSVP box (per person). The currency is set once under
+  RSVP Settings (default €). Events without a price, or with a price of 0, show as
+  "free" ("kostenlos"). The price appears after the event details, above the form
+  (filter: serv_show_price). New email placeholder {price}.
+* New: "Close registration X hours before the event starts" in the RSVP box.
+* Changed: the RSVP window takes the time in 24-hour format (HH:MM), whatever the
+  browser's language. A date without a time opens at 00:00 and closes at 23:59.
+  Existing windows are kept.
+* Removed: the attendee page for viewing and changing a registration. The secret link
+  in the emails only opens the "cancel your registration" box now, which no longer
+  shows the attendee's name. To register again after cancelling, use the normal form.
+  {manage_link} is no longer offered; in customised email templates it now gives the
+  event page, so remove it there. Links in emails sent earlier open the plain event page.
+* New: logged-in event managers see a note above the form that their registrations
+  skip the email confirmation.
 
 = 1.6.1 =
 * Fixed: the RSVP form did not appear on events created with the block editor. The Events
