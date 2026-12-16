@@ -1,0 +1,1168 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Simple Event RSVP 1.4.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 15:02+0100\n"
+"PO-Revision-Date: 2026-12-16 15:05+0100\n"
+"Language: de_AT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: simple-event-rsvp\n"
+
+#: includes/class-admin.php:57 includes/class-admin.php:58
+#: includes/class-admin.php:171
+msgid "RSVP Attendees"
+msgstr "Anmeldungen"
+
+#: includes/class-admin.php:71
+msgid "Attendees per page"
+msgstr "Anmeldungen pro Seite"
+
+#: includes/class-admin.php:101
+msgid "Could not lock the event, please try again."
+msgstr ""
+"Die Veranstaltung konnte nicht gesperrt werden. Bitte versuchen Sie es "
+"erneut."
+
+#: includes/class-admin.php:175
+msgid ""
+"No events have RSVP enabled yet. Edit an event and tick 'Enable RSVP for "
+"this event' in the RSVP box."
+msgstr ""
+"Bei noch keiner Veranstaltung sind Anmeldungen aktiviert. Bearbeiten Sie "
+"eine Veranstaltung und aktivieren Sie im Feld „RSVP“ die Option „Anmeldungen "
+"für diese Veranstaltung aktivieren“."
+
+#. translators: %d: number of attendees
+#: includes/class-admin.php:182
+#, php-format
+msgid "%d attendee updated."
+msgid_plural "%d attendees updated."
+msgstr[0] "%d Teilnehmer aktualisiert."
+msgstr[1] "%d Teilnehmer aktualisiert."
+
+#. translators: %d: number of attendees
+#: includes/class-admin.php:188
+#, php-format
+msgid "%d moved up from the waitlist and notified."
+msgid_plural "%d moved up from the waitlist and notified."
+msgstr[0] ""
+"%d Person ist von der Warteliste nachgerückt und wurde benachrichtigt."
+msgstr[1] ""
+"%d Personen sind von der Warteliste nachgerückt und wurden benachrichtigt."
+
+#: includes/class-admin.php:197
+msgid "Event:"
+msgstr "Veranstaltung:"
+
+#: includes/class-admin.php:206
+msgid "Show"
+msgstr "Anzeigen"
+
+#: includes/class-admin.php:211
+msgid "You are not allowed to manage the attendees of this event."
+msgstr "Sie dürfen die Teilnehmer dieser Veranstaltung nicht verwalten."
+
+#. translators: 1: going, 2: capacity, 3: waitlist people, 4: cancelled registrations
+#: includes/class-admin.php:223
+#, php-format
+msgid "Going: %1$d / %2$s · Waitlist: %3$d · Cancelled: %4$d"
+msgstr "Angemeldet: %1$d / %2$s · Warteliste: %3$d · Storniert: %4$d"
+
+#: includes/class-admin.php:231
+msgid "Export CSV"
+msgstr "CSV exportieren"
+
+#: includes/class-admin.php:232
+msgid "Edit event"
+msgstr "Veranstaltung bearbeiten"
+
+#: includes/class-admin.php:233
+msgid "View event"
+msgstr "Veranstaltung ansehen"
+
+#: includes/class-admin.php:248
+msgid "Search attendees"
+msgstr "Teilnehmer suchen"
+
+#: includes/class-admin.php:264
+msgid "Test email sent to your address."
+msgstr "Die Test-E-Mail wurde an Ihre Adresse gesendet."
+
+#: includes/class-admin.php:264 includes/class-settings.php:53
+msgid "The test email could not be sent. Check your site's mail setup."
+msgstr ""
+"Die Test-E-Mail konnte nicht gesendet werden. Bitte prüfen Sie die E-Mail-"
+"Einstellungen der Website."
+
+#. translators: %d: number of attendees
+#: includes/class-admin.php:270
+#, php-format
+msgid ""
+"Message queued for %d attendee. It is sent in the background; see \"Sent "
+"messages\" below for progress."
+msgid_plural ""
+"Message queued for %d attendees. It is sent in the background; see \"Sent "
+"messages\" below for progress."
+msgstr[0] "Nachricht für %d Teilnehmer in die Warteschlange gestellt. Sie wird im Hintergrund versendet; den Fortschritt sehen Sie unten unter „Gesendete Nachrichten“."
+msgstr[1] "Nachricht für %d Teilnehmer in die Warteschlange gestellt. Sie wird im Hintergrund versendet; den Fortschritt sehen Sie unten unter „Gesendete Nachrichten“."
+
+#: includes/class-admin.php:272
+msgid "RSVPs for this event are now closed."
+msgstr "Die Anmeldung für diese Veranstaltung ist jetzt geschlossen."
+
+#: includes/class-admin.php:278
+msgid "No attendees match the selected groups."
+msgstr "In den ausgewählten Gruppen gibt es keine Teilnehmer."
+
+#: includes/class-admin.php:278
+msgid "Please enter a subject and a message and pick at least one group."
+msgstr ""
+"Bitte geben Sie einen Betreff und eine Nachricht ein und wählen Sie "
+"mindestens eine Gruppe aus."
+
+#: includes/class-admin.php:286 includes/class-attendees-table.php:62
+#: includes/class-db.php:57
+msgid "Going"
+msgstr "Angemeldet"
+
+#: includes/class-admin.php:287 includes/class-attendees-table.php:63
+#: includes/class-db.php:58
+msgid "Waitlist"
+msgstr "Warteliste"
+
+#: includes/class-admin.php:292
+msgid "Email attendees"
+msgstr "E-Mail an Teilnehmer"
+
+#: includes/class-admin.php:293
+msgid ""
+"Send a message to everyone in the selected groups, for example when the "
+"event is cancelled, moved or changed. Each attendee gets their own email; "
+"addresses are never shown to other attendees."
+msgstr ""
+"Senden Sie eine Nachricht an alle Personen in den ausgewählten Gruppen, z. "
+"B. wenn die Veranstaltung abgesagt, verschoben oder geändert wird. Jede "
+"Person erhält eine eigene E-Mail; Adressen sind für andere Teilnehmer nie "
+"sichtbar."
+
+#: includes/class-admin.php:300
+msgid "Send to"
+msgstr "Senden an"
+
+#: includes/class-admin.php:308 includes/class-admin.php:334
+#: includes/class-settings.php:132
+msgid "Subject"
+msgstr "Betreff"
+
+#: includes/class-admin.php:309
+msgid "Important update: {event}"
+msgstr "Wichtige Information: {event}"
+
+#: includes/class-admin.php:312 includes/class-settings.php:136
+msgid "Message"
+msgstr "Nachricht"
+
+#: includes/class-admin.php:314
+msgid ""
+"Hi {name},\n"
+"\n"
+"unfortunately we have to cancel {event} ({date}).\n"
+"\n"
+"We're sorry for the inconvenience."
+msgstr ""
+"Hallo {name},\n"
+"\n"
+"leider müssen wir {event} ({date}) absagen.\n"
+"\n"
+"Wir bitten um Ihr Verständnis."
+
+#: includes/class-admin.php:316
+msgid "Placeholders:"
+msgstr "Platzhalter:"
+
+#: includes/class-admin.php:322
+msgid "Event cancelled?"
+msgstr "Veranstaltung abgesagt?"
+
+#: includes/class-admin.php:323
+msgid "Also close RSVPs for this event now, so nobody new can register"
+msgstr ""
+"Anmeldung für diese Veranstaltung jetzt auch schließen, damit sich niemand "
+"mehr anmelden kann"
+
+#: includes/class-admin.php:327
+msgid "Send test to me"
+msgstr "Test an mich senden"
+
+#: includes/class-admin.php:328
+msgid "Send this message to all attendees in the selected groups now?"
+msgstr ""
+"Diese Nachricht jetzt an alle Teilnehmer der ausgewählten Gruppen senden?"
+
+#: includes/class-admin.php:328
+msgid "Send to attendees"
+msgstr "An Teilnehmer senden"
+
+#: includes/class-admin.php:332
+msgid "Sent messages"
+msgstr "Gesendete Nachrichten"
+
+#: includes/class-admin.php:334
+msgid "By"
+msgstr "Von"
+
+#: includes/class-admin.php:334
+msgid "Date"
+msgstr "Datum"
+
+#: includes/class-admin.php:334
+msgid "Groups"
+msgstr "Gruppen"
+
+#: includes/class-admin.php:334
+msgid "Sent"
+msgstr "Gesendet"
+
+#: includes/class-admin.php:367
+msgid "failed"
+msgstr "fehlgeschlagen"
+
+#: includes/class-admin.php:370
+msgid "sending…"
+msgstr "wird gesendet …"
+
+#: includes/class-admin.php:381
+msgid "You are not allowed to email attendees."
+msgstr "Sie dürfen keine E-Mails an Teilnehmer senden."
+
+#: includes/class-admin.php:429
+msgid "You are not allowed to export attendees."
+msgstr "Sie dürfen keine Teilnehmer exportieren."
+
+#: includes/class-admin.php:453 includes/class-attendees-table.php:25
+#: includes/class-frontend.php:265 includes/class-frontend.php:348
+#: includes/class-privacy.php:44
+msgid "Email"
+msgstr "E-Mail"
+
+#: includes/class-admin.php:453 includes/class-attendees-table.php:24
+#: includes/class-frontend.php:263 includes/class-frontend.php:347
+#: includes/class-privacy.php:43
+msgid "Name"
+msgstr "Name"
+
+#: includes/class-admin.php:453 includes/class-attendees-table.php:27
+#: includes/class-privacy.php:46
+msgid "People"
+msgstr "Personen"
+
+#: includes/class-admin.php:453 includes/class-attendees-table.php:29
+#: includes/class-privacy.php:47
+msgid "Registered"
+msgstr "Angemeldet am"
+
+#: includes/class-admin.php:453 includes/class-attendees-table.php:26
+#: includes/class-privacy.php:45
+msgid "Status"
+msgstr "Status"
+
+#: includes/class-admin.php:485
+msgid "RSVPs"
+msgstr "Anmeldungen"
+
+#. translators: %d: people on waitlist
+#: includes/class-admin.php:502
+#, php-format
+msgid "(+%d waitlist)"
+msgstr "(+%d Warteliste)"
+
+#: includes/class-attendees-table.php:28
+msgid "Details"
+msgstr "Details"
+
+#: includes/class-attendees-table.php:45
+msgid "Move to Going"
+msgstr "Auf „Angemeldet“ setzen"
+
+#: includes/class-attendees-table.php:46
+msgid "Move to waitlist"
+msgstr "Auf Warteliste setzen"
+
+#: includes/class-attendees-table.php:47
+msgid "Cancel registration"
+msgstr "Anmeldung stornieren"
+
+#: includes/class-attendees-table.php:48
+msgid "Delete"
+msgstr "Löschen"
+
+#: includes/class-attendees-table.php:61
+msgid "All"
+msgstr "Alle"
+
+#: includes/class-attendees-table.php:102
+msgid "No RSVPs yet."
+msgstr "Noch keine Anmeldungen."
+
+#: includes/class-attendees-table.php:119
+msgid "Delete this RSVP?"
+msgstr "Diese Anmeldung löschen?"
+
+#: includes/class-db.php:59
+msgid "Cancelled"
+msgstr "Storniert"
+
+#: includes/class-event-settings.php:102 includes/class-event-settings.php:112
+msgid "RSVP"
+msgstr "Anmeldung"
+
+#: includes/class-event-settings.php:114
+msgid "Enable RSVP for this event"
+msgstr "Anmeldungen für diese Veranstaltung aktivieren"
+
+#. translators: 1: people going, 2: people on waitlist, 3: cancelled registrations
+#: includes/class-event-settings.php:120
+#, php-format
+msgid "Currently: %1$d going, %2$d on the waitlist, %3$d cancelled."
+msgstr "Aktuell: %1$d angemeldet, %2$d auf der Warteliste, %3$d storniert."
+
+#: includes/class-event-settings.php:126
+msgid "View attendees"
+msgstr "Teilnehmer anzeigen"
+
+#: includes/class-event-settings.php:132
+msgid "Capacity"
+msgstr "Kapazität"
+
+#: includes/class-event-settings.php:135
+msgid "Total number of people. 0 = unlimited."
+msgstr "Gesamtzahl der Personen. 0 = unbegrenzt."
+
+#: includes/class-event-settings.php:136
+msgid ""
+"Offer a waitlist when full (people are moved up automatically when spots "
+"free up)"
+msgstr ""
+"Warteliste anbieten, wenn ausgebucht (Personen rücken automatisch nach, wenn "
+"Plätze frei werden)"
+
+#: includes/class-event-settings.php:140
+msgid "People per RSVP"
+msgstr "Personen pro Anmeldung"
+
+#: includes/class-event-settings.php:143
+msgid ""
+"Maximum number of people one person can register (including themselves)."
+msgstr ""
+"Maximale Anzahl an Personen, die eine Person anmelden kann (einschließlich "
+"sich selbst)."
+
+#: includes/class-event-settings.php:147
+msgid "RSVP window"
+msgstr "Anmeldezeitraum"
+
+#: includes/class-event-settings.php:149
+msgid "Opens"
+msgstr "Beginn"
+
+#: includes/class-event-settings.php:151
+msgid "Closes"
+msgstr "Ende"
+
+#: includes/class-event-settings.php:152
+msgid ""
+"Optional, in the site time zone. RSVPs always close when the event ends."
+msgstr ""
+"Optional, in der Zeitzone der Website. Die Anmeldung schließt immer mit dem "
+"Ende der Veranstaltung."
+
+#: includes/class-event-settings.php:156
+msgid "Extra attendee fields"
+msgstr "Zusätzliche Felder"
+
+#: includes/class-event-settings.php:159
+msgid ""
+"One field per line: Label | type | required. Types: text, textarea, "
+"checkbox, select:Option A,Option B. Name and email are always asked."
+msgstr ""
+"Ein Feld pro Zeile: Bezeichnung | Typ | required. Typen: text, textarea, "
+"checkbox, select:Option A,Option B. Name und E-Mail werden immer abgefragt."
+
+#: includes/class-event-settings.php:163
+msgid "Notify organizer"
+msgstr "Veranstalter benachrichtigen"
+
+#: includes/class-event-settings.php:166
+msgid "Optional. Gets an email for every new or changed RSVP."
+msgstr ""
+"Optional. Erhält bei jeder neuen oder geänderten Anmeldung eine E-Mail."
+
+#: includes/class-frontend.php:176
+msgid "Registration"
+msgstr "Anmeldung"
+
+#: includes/class-frontend.php:185 includes/class-frontend.php:211
+msgid ""
+"This confirmation link has expired or has already been used. Please register "
+"again."
+msgstr ""
+"Dieser Bestätigungslink ist abgelaufen oder wurde bereits verwendet. Bitte "
+"melden Sie sich erneut an."
+
+#: includes/class-frontend.php:205
+msgid "You're in! A confirmation email is on its way."
+msgstr "Sie sind angemeldet! Eine Bestätigung ist per E-Mail unterwegs."
+
+#: includes/class-frontend.php:206
+msgid ""
+"The event is full, so you've been added to the waitlist. We'll email you if "
+"a spot opens up."
+msgstr ""
+"Die Veranstaltung ist ausgebucht, daher stehen Sie auf der Warteliste. Wir "
+"benachrichtigen Sie per E-Mail, sobald ein Platz frei wird."
+
+#: includes/class-frontend.php:207
+msgid "Your registration has been updated."
+msgstr "Ihre Anmeldung wurde aktualisiert."
+
+#: includes/class-frontend.php:208
+msgid ""
+"Your registration has been cancelled. A confirmation email is on its way."
+msgstr ""
+"Ihre Anmeldung wurde storniert. Eine Bestätigung ist per E-Mail unterwegs."
+
+#: includes/class-frontend.php:209
+msgid "Thanks, your registration has been received."
+msgstr "Danke, Ihre Anmeldung ist eingegangen."
+
+#: includes/class-frontend.php:210
+msgid ""
+"Almost done! Please check your inbox: we've sent you an email with a link to "
+"confirm your registration. If you are already registered, the email contains "
+"your registration details instead."
+msgstr ""
+"Fast geschafft! Bitte sehen Sie in Ihrem Posteingang nach: Wir haben Ihnen "
+"eine E-Mail mit einem Link zur Bestätigung Ihrer Anmeldung geschickt. Falls "
+"Sie bereits angemeldet sind, enthält die E-Mail stattdessen die Details "
+"Ihrer Anmeldung."
+
+#: includes/class-frontend.php:212
+msgid ""
+"You're already registered for this event. We've emailed you a link to view "
+"or cancel your registration."
+msgstr ""
+"Sie sind für diese Veranstaltung bereits angemeldet. Wir haben Ihnen einen "
+"Link per E-Mail geschickt, mit dem Sie Ihre Anmeldung ansehen oder "
+"stornieren können."
+
+#: includes/class-frontend.php:213
+msgid "Sorry, the event is full."
+msgstr "Die Veranstaltung ist leider ausgebucht."
+
+#: includes/class-frontend.php:214
+msgid "There isn't enough space left to add more people to your registration."
+msgstr ""
+"Es sind nicht mehr genügend Plätze frei, um weitere Personen zu Ihrer "
+"Anmeldung hinzuzufügen."
+
+#: includes/class-frontend.php:215
+msgid "Please fill in all required fields with valid values."
+msgstr "Bitte füllen Sie alle Pflichtfelder mit gültigen Angaben aus."
+
+#: includes/class-frontend.php:216 includes/class-frontend.php:237
+#: includes/class-frontend.php:403
+msgid "Registration for this event is closed."
+msgstr "Die Anmeldung für diese Veranstaltung ist geschlossen."
+
+#: includes/class-frontend.php:217
+msgid "Your session expired. Please reload the page and try again."
+msgstr ""
+"Ihre Sitzung ist abgelaufen. Bitte laden Sie die Seite neu und versuchen Sie "
+"es erneut."
+
+#: includes/class-frontend.php:218
+msgid ""
+"Too many registration attempts from your network. Please try again in a few "
+"minutes."
+msgstr ""
+"Zu viele Anmeldeversuche aus Ihrem Netzwerk. Bitte versuchen Sie es in ein "
+"paar Minuten erneut."
+
+#: includes/class-frontend.php:219
+msgid ""
+"We are handling a lot of registrations right now. Please try again in a "
+"moment."
+msgstr ""
+"Gerade gehen sehr viele Anmeldungen ein. Bitte versuchen Sie es gleich noch "
+"einmal."
+
+#: includes/class-frontend.php:220
+msgid "Something went wrong. Please try again."
+msgstr "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+
+#. translators: %s: date and time
+#: includes/class-frontend.php:233
+#, php-format
+msgid "Registration opens on %s."
+msgstr "Die Anmeldung öffnet am %s."
+
+#. translators: 1: spots left, 2: capacity
+#: includes/class-frontend.php:246
+#, php-format
+msgid "%1$d of %2$d spot left"
+msgid_plural "%1$d of %2$d spots left"
+msgstr[0] "%1$d von %2$d Plätzen frei"
+msgstr[1] "%1$d von %2$d Plätzen frei"
+
+#: includes/class-frontend.php:248
+msgid "This event is full. You can still join the waitlist."
+msgstr ""
+"Diese Veranstaltung ist ausgebucht. Sie können sich noch auf die Warteliste "
+"setzen lassen."
+
+#: includes/class-frontend.php:250
+msgid "This event is full."
+msgstr "Diese Veranstaltung ist ausgebucht."
+
+#: includes/class-frontend.php:275
+msgid "Register"
+msgstr "Anmelden"
+
+#: includes/class-frontend.php:294
+msgid "— Select —"
+msgstr "— Bitte wählen —"
+
+#: includes/class-frontend.php:316
+msgid "I'd like to bring other people"
+msgstr "Ich möchte weitere Personen mitbringen"
+
+#: includes/class-frontend.php:318
+msgid "Number of additional people"
+msgstr "Anzahl weiterer Personen"
+
+#. translators: %s: event title
+#: includes/class-frontend.php:343
+#, php-format
+msgid "Please confirm your registration for %s:"
+msgstr "Bitte bestätigen Sie Ihre Anmeldung zu %s:"
+
+#. translators: %d: number of people
+#: includes/class-frontend.php:350
+#, php-format
+msgid "%d person"
+msgid_plural "%d people"
+msgstr[0] "%d Person"
+msgstr[1] "%d Personen"
+
+#: includes/class-frontend.php:358
+msgid "Confirm registration"
+msgstr "Anmeldung bestätigen"
+
+#. translators: 1: name, 2: event title
+#: includes/class-frontend.php:368
+#, php-format
+msgid "Hi %1$s, do you want to cancel your registration for %2$s?"
+msgstr "Hallo %1$s, möchten Sie Ihre Anmeldung für %2$s stornieren?"
+
+#: includes/class-frontend.php:374
+msgid "Your spot will be given to the next person on the waitlist."
+msgstr "Ihr Platz wird an die nächste Person auf der Warteliste vergeben."
+
+#: includes/class-frontend.php:383
+msgid "Yes, cancel my registration"
+msgstr "Ja, Anmeldung stornieren"
+
+#: includes/class-frontend.php:384
+msgid "No, keep it"
+msgstr "Nein, Anmeldung behalten"
+
+#. translators: %s: name
+#: includes/class-frontend.php:398
+#, php-format
+msgid "Hi %s, your registration has been cancelled."
+msgstr "Hallo %s, Ihre Anmeldung wurde storniert."
+
+#: includes/class-frontend.php:415
+msgid "Register again"
+msgstr "Erneut anmelden"
+
+#. translators: 1: name, 2: status
+#: includes/class-frontend.php:424
+#, php-format
+msgid "Hi %1$s, your registration: %2$s"
+msgstr "Hallo %1$s, Ihre Anmeldung: %2$s"
+
+#. translators: %d: number of people
+#: includes/class-frontend.php:429
+#, php-format
+msgid "(%d person)"
+msgid_plural "(%d people)"
+msgstr[0] "(%d Person)"
+msgstr[1] "(%d Personen)"
+
+#: includes/class-frontend.php:432
+msgid "You're on the waitlist. We'll email you if a spot opens up."
+msgstr ""
+"Sie stehen auf der Warteliste. Wir benachrichtigen Sie per E-Mail, sobald "
+"ein Platz frei wird."
+
+#: includes/class-frontend.php:443
+msgid "Update my registration"
+msgstr "Anmeldung aktualisieren"
+
+#: includes/class-frontend.php:451
+msgid "Cancel my registration"
+msgstr "Anmeldung stornieren"
+
+#: includes/class-frontend.php:710
+msgid "No"
+msgstr "Nein"
+
+#: includes/class-frontend.php:710
+msgid "Yes"
+msgstr "Ja"
+
+#: includes/class-mailer.php:27
+msgid "Confirm your email address"
+msgstr "E-Mail-Adresse bestätigen"
+
+#: includes/class-mailer.php:27
+msgid ""
+"Sent right after the form is submitted. The registration only counts once "
+"the link in this email is used."
+msgstr ""
+"Wird direkt nach dem Absenden des Formulars verschickt. Die Anmeldung zählt "
+"erst, wenn der Link in dieser E-Mail verwendet wurde."
+
+#: includes/class-mailer.php:28
+msgid "Registration confirmed"
+msgstr "Anmeldebestätigung"
+
+#: includes/class-mailer.php:28
+msgid "Sent when someone registers and gets a spot."
+msgstr "Wird gesendet, wenn sich jemand anmeldet und einen Platz erhält."
+
+#: includes/class-mailer.php:29
+msgid "Added to the waitlist"
+msgstr "Auf die Warteliste gesetzt"
+
+#: includes/class-mailer.php:29
+msgid "Sent when someone registers while the event is full."
+msgstr ""
+"Wird gesendet, wenn sich jemand anmeldet, während die Veranstaltung "
+"ausgebucht ist."
+
+#: includes/class-mailer.php:30
+msgid "Moved up from the waitlist"
+msgstr "Von der Warteliste nachgerückt"
+
+#: includes/class-mailer.php:30
+msgid "Sent when a spot opens up and someone moves up from the waitlist."
+msgstr ""
+"Wird gesendet, wenn ein Platz frei wird und jemand von der Warteliste "
+"nachrückt."
+
+#: includes/class-mailer.php:31
+msgid "Registration cancelled"
+msgstr "Anmeldung storniert"
+
+#: includes/class-mailer.php:31
+msgid "Sent when an attendee cancels with the cancel link."
+msgstr ""
+"Wird gesendet, wenn jemand die Anmeldung über den Stornierungslink storniert."
+
+#: includes/class-mailer.php:32
+msgid "Already registered"
+msgstr "Bereits angemeldet"
+
+#: includes/class-mailer.php:32
+msgid ""
+"Sent when someone registers again with an email address that is already "
+"registered."
+msgstr ""
+"Wird gesendet, wenn sich jemand mit einer bereits angemeldeten E-Mail-"
+"Adresse erneut anmeldet."
+
+#: includes/class-mailer.php:33
+msgid "Organizer notification"
+msgstr "Benachrichtigung an den Veranstalter"
+
+#: includes/class-mailer.php:33
+msgid ""
+"Sent to the event's organizer address (if set) on every new, changed or "
+"cancelled registration."
+msgstr ""
+"Wird bei jeder neuen, geänderten oder stornierten Anmeldung an die "
+"Veranstalter-Adresse der Veranstaltung gesendet (falls angegeben)."
+
+#: includes/class-mailer.php:39
+msgid ""
+"Best regards\n"
+"{site}"
+msgstr ""
+"Mit freundlichen Grüßen\n"
+"{site}"
+
+#: includes/class-mailer.php:40
+msgid ""
+"View or change your registration:\n"
+"{manage_link}\n"
+"\n"
+"Can't make it after all? Cancel your registration here:\n"
+"{cancel_link}"
+msgstr ""
+"Anmeldung ansehen oder ändern:\n"
+"{manage_link}\n"
+"\n"
+"Sie können doch nicht teilnehmen? Hier können Sie Ihre Anmeldung "
+"stornieren:\n"
+"{cancel_link}"
+
+#: includes/class-mailer.php:46
+msgid "[{site}] Please confirm your registration: {event}"
+msgstr "[{site}] Bitte bestätigen Sie Ihre Anmeldung: {event}"
+
+#: includes/class-mailer.php:47
+msgid ""
+"Hello,\n"
+"\n"
+"someone (hopefully you) used this email address to register for {event} "
+"({date}), number of people: {people}.\n"
+"\n"
+"To confirm the registration, open this link and click \"Confirm\":\n"
+"{confirm_link}\n"
+"\n"
+"The link is valid for 24 hours. If you did not register, just ignore this "
+"email: nothing will happen."
+msgstr ""
+"Guten Tag,\n"
+"\n"
+"jemand (hoffentlich Sie) hat sich mit dieser E-Mail-Adresse für {event} "
+"({date}) angemeldet, Anzahl Personen: {people}.\n"
+"\n"
+"Um die Anmeldung zu bestätigen, öffnen Sie diesen Link und klicken Sie auf "
+"„Bestätigen“:\n"
+"{confirm_link}\n"
+"\n"
+"Der Link ist 24 Stunden gültig. Falls Sie sich nicht angemeldet haben, "
+"ignorieren Sie diese E-Mail einfach: Es passiert nichts."
+
+#: includes/class-mailer.php:50
+msgid "[{site}] Registration confirmed: {event}"
+msgstr "[{site}] Anmeldebestätigung: {event}"
+
+#: includes/class-mailer.php:51
+msgid ""
+"Hi {name},\n"
+"\n"
+"thank you for registering for {event}.\n"
+"\n"
+"Date: {date}\n"
+"Number of people: {people}\n"
+"{details}\n"
+"Event page: {event_link}"
+msgstr ""
+"Hallo {name},\n"
+"\n"
+"vielen Dank für Ihre Anmeldung zu {event}.\n"
+"\n"
+"Termin: {date}\n"
+"Anzahl Personen: {people}\n"
+"{details}\n"
+"Veranstaltungsseite: {event_link}"
+
+#: includes/class-mailer.php:54
+msgid "[{site}] Waitlist: {event}"
+msgstr "[{site}] Warteliste: {event}"
+
+#: includes/class-mailer.php:55
+msgid ""
+"Hi {name},\n"
+"\n"
+"thank you for your interest in {event}. The event is currently fully booked, "
+"so we have put you on the waitlist (number of people: {people}).\n"
+"\n"
+"As soon as a spot becomes available, you will move up automatically and we "
+"will let you know by email.\n"
+"\n"
+"Date: {date}\n"
+"Event page: {event_link}\n"
+"\n"
+"View your registration:\n"
+"{manage_link}\n"
+"\n"
+"No longer interested? Leave the waitlist here:\n"
+"{cancel_link}"
+msgstr ""
+"Hallo {name},\n"
+"\n"
+"vielen Dank für Ihr Interesse an {event}. Die Veranstaltung ist derzeit "
+"ausgebucht, daher haben wir Sie auf die Warteliste gesetzt (Anzahl Personen: "
+"{people}).\n"
+"\n"
+"Sobald ein Platz frei wird, rücken Sie automatisch nach und wir informieren "
+"Sie per E-Mail.\n"
+"\n"
+"Termin: {date}\n"
+"Veranstaltungsseite: {event_link}\n"
+"\n"
+"Anmeldung ansehen:\n"
+"{manage_link}\n"
+"\n"
+"Kein Interesse mehr? Hier können Sie sich von der Warteliste austragen:\n"
+"{cancel_link}"
+
+#: includes/class-mailer.php:58
+msgid "[{site}] A spot opened up: {event}"
+msgstr "[{site}] Ein Platz ist frei geworden: {event}"
+
+#: includes/class-mailer.php:59
+msgid ""
+"Hi {name},\n"
+"\n"
+"good news: a spot has become available and you have moved up from the "
+"waitlist. Your registration for {event} is now confirmed.\n"
+"\n"
+"Date: {date}\n"
+"Number of people: {people}\n"
+"Event page: {event_link}"
+msgstr ""
+"Hallo {name},\n"
+"\n"
+"gute Nachrichten: Ein Platz ist frei geworden und Sie sind von der "
+"Warteliste nachgerückt. Ihre Anmeldung zu {event} ist damit bestätigt.\n"
+"\n"
+"Termin: {date}\n"
+"Anzahl Personen: {people}\n"
+"Veranstaltungsseite: {event_link}"
+
+#: includes/class-mailer.php:62
+msgid "[{site}] Registration cancelled: {event}"
+msgstr "[{site}] Anmeldung storniert: {event}"
+
+#: includes/class-mailer.php:63
+msgid ""
+"Hi {name},\n"
+"\n"
+"your registration for {event} ({date}) has been cancelled.\n"
+"\n"
+"If you change your mind, you can register again on the event page while "
+"registration is open:\n"
+"{event_link}"
+msgstr ""
+"Hallo {name},\n"
+"\n"
+"Ihre Anmeldung zu {event} ({date}) wurde storniert.\n"
+"\n"
+"Falls Sie es sich anders überlegen, können Sie sich auf der "
+"Veranstaltungsseite erneut anmelden, solange die Anmeldung geöffnet ist:\n"
+"{event_link}"
+
+#: includes/class-mailer.php:66
+msgid "[{site}] Your registration: {event}"
+msgstr "[{site}] Ihre Anmeldung: {event}"
+
+#: includes/class-mailer.php:67
+msgid ""
+"Hi {name},\n"
+"\n"
+"you are already registered for {event} (status: {status}, number of people: "
+"{people})."
+msgstr ""
+"Hallo {name},\n"
+"\n"
+"Sie sind für {event} bereits angemeldet (Status: {status}, Anzahl Personen: "
+"{people})."
+
+#: includes/class-mailer.php:70
+msgid "[{site}] {event}: {action} – {name}"
+msgstr "[{site}] {event}: {action} – {name}"
+
+#: includes/class-mailer.php:71
+msgid ""
+"{event} ({date}): {action}\n"
+"\n"
+"Name: {name}\n"
+"Email: {email}\n"
+"Status: {status}\n"
+"Number of people: {people}\n"
+"{details}\n"
+"{totals}\n"
+"\n"
+"Attendee list:\n"
+"{admin_link}"
+msgstr ""
+"{event} ({date}): {action}\n"
+"\n"
+"Name: {name}\n"
+"E-Mail: {email}\n"
+"Status: {status}\n"
+"Anzahl Personen: {people}\n"
+"{details}\n"
+"{totals}\n"
+"\n"
+"Teilnehmerliste:\n"
+"{admin_link}"
+
+#: includes/class-mailer.php:96
+msgid "Attendee name"
+msgstr "Name der Person"
+
+#: includes/class-mailer.php:97
+msgid "Attendee email"
+msgstr "E-Mail-Adresse der Person"
+
+#: includes/class-mailer.php:98
+msgid "Number of people"
+msgstr "Anzahl Personen"
+
+#: includes/class-mailer.php:99
+msgid "Registration status"
+msgstr "Status der Anmeldung"
+
+#: includes/class-mailer.php:100
+msgid "Answers to the extra fields, one per line"
+msgstr "Antworten auf die zusätzlichen Felder, eine pro Zeile"
+
+#: includes/class-mailer.php:101
+msgid "Event title"
+msgstr "Titel der Veranstaltung"
+
+#: includes/class-mailer.php:102
+msgid "Event date and time"
+msgstr "Datum und Uhrzeit der Veranstaltung"
+
+#: includes/class-mailer.php:103
+msgid "Event page"
+msgstr "Veranstaltungsseite"
+
+#: includes/class-mailer.php:104
+msgid "Personal link to view or change the registration"
+msgstr "Persönlicher Link zum Ansehen oder Ändern der Anmeldung"
+
+#: includes/class-mailer.php:105
+msgid "Personal link to cancel the registration"
+msgstr "Persönlicher Link zum Stornieren der Anmeldung"
+
+#: includes/class-mailer.php:106
+msgid "Site name"
+msgstr "Name der Website"
+
+#: includes/class-mailer.php:107
+msgid "Confirmation email only: link to confirm the registration"
+msgstr "Nur Bestätigungs-E-Mail: Link zum Bestätigen der Anmeldung"
+
+#: includes/class-mailer.php:108
+msgid "Organizer email only: what happened"
+msgstr "Nur Veranstalter-E-Mail: was passiert ist"
+
+#: includes/class-mailer.php:109
+msgid "Organizer email only: current totals"
+msgstr "Nur Veranstalter-E-Mail: aktuelle Zahlen"
+
+#: includes/class-mailer.php:110
+msgid "Organizer email only: link to the attendee list"
+msgstr "Nur Veranstalter-E-Mail: Link zur Teilnehmerliste"
+
+#: includes/class-mailer.php:189 includes/class-mailer.php:223
+msgid "new registration"
+msgstr "neue Anmeldung"
+
+#: includes/class-mailer.php:190
+msgid "registration changed"
+msgstr "Anmeldung geändert"
+
+#: includes/class-mailer.php:191
+msgid "registration cancelled"
+msgstr "Anmeldung storniert"
+
+#: includes/class-mailer.php:192
+msgid "moved up from the waitlist"
+msgstr "von der Warteliste nachgerückt"
+
+#. translators: 1: going, 2: capacity, 3: waitlist
+#: includes/class-mailer.php:196 includes/class-mailer.php:225
+#, php-format
+msgid "Totals: %1$d going (capacity %2$s), %3$d on the waitlist."
+msgstr "Gesamt: %1$d angemeldet (Kapazität %2$s), %3$d auf der Warteliste."
+
+#: includes/class-mailer.php:258
+msgid "Sample event"
+msgstr "Beispielveranstaltung"
+
+#: includes/class-mailer.php:287
+msgid "Sample answer"
+msgstr "Beispielantwort"
+
+#: includes/class-mailer.php:287
+msgid "Sample field"
+msgstr "Beispielfeld"
+
+#: includes/class-privacy.php:23 includes/class-privacy.php:31
+#: includes/class-privacy.php:54
+msgid "Event RSVPs"
+msgstr "Veranstaltungsanmeldungen"
+
+#: includes/class-privacy.php:42
+msgid "Event"
+msgstr "Veranstaltung"
+
+#: includes/class-privacy.php:89
+msgid ""
+"When you RSVP to an event we store your name, email address, the number of "
+"people you register, your response and any extra details the event form asks "
+"for. We use this to manage attendance and to email you about your RSVP. The "
+"event organizer can see and export this information."
+msgstr ""
+"Wenn Sie sich für eine Veranstaltung anmelden, speichern wir Ihren Namen, "
+"Ihre E-Mail-Adresse, die Anzahl der angemeldeten Personen, Ihre Rückmeldung "
+"und alle weiteren Angaben aus dem Anmeldeformular. Wir verwenden diese Daten "
+"zur Verwaltung der Teilnahme und um Sie per E-Mail über Ihre Anmeldung zu "
+"informieren. Der Veranstalter kann diese Daten einsehen und exportieren."
+
+#: includes/class-privacy.php:90
+msgid ""
+"Before a registration counts, we email you a link to confirm your address. "
+"Until you confirm, your details are kept for at most 24 hours and then "
+"deleted automatically."
+msgstr ""
+"Bevor eine Anmeldung zählt, schicken wir Ihnen per E-Mail einen Link zur "
+"Bestätigung Ihrer Adresse. Bis zur Bestätigung werden Ihre Angaben höchstens "
+"24 Stunden gespeichert und danach automatisch gelöscht."
+
+#: includes/class-settings.php:27 includes/class-settings.php:28
+#: includes/class-settings.php:39
+msgid "RSVP Settings"
+msgstr "Anmeldung: Einstellungen"
+
+#: includes/class-settings.php:42
+msgid "Settings saved."
+msgstr "Einstellungen gespeichert."
+
+#. translators: %s: email address
+#: includes/class-settings.php:52
+#, php-format
+msgid "Test email sent to %s."
+msgstr "Test-E-Mail an %s gesendet."
+
+#: includes/class-settings.php:64
+msgid "Spam protection"
+msgstr "Spamschutz"
+
+#: includes/class-settings.php:67
+msgid "Email confirmation"
+msgstr "E-Mail-Bestätigung"
+
+#: includes/class-settings.php:70
+msgid ""
+"New registrations must be confirmed with a link sent by email (recommended)"
+msgstr ""
+"Neue Anmeldungen müssen über einen per E-Mail gesendeten Link bestätigt "
+"werden (empfohlen)"
+
+#: includes/class-settings.php:71
+msgid ""
+"Until the link is used, the registration takes no spot and does not appear "
+"in the attendee list. Unconfirmed registrations are deleted after 24 hours. "
+"This stops people from registering other people's addresses or filling an "
+"event with fake sign-ups."
+msgstr ""
+"Solange der Link nicht verwendet wurde, belegt die Anmeldung keinen Platz "
+"und erscheint nicht in der Teilnehmerliste. Unbestätigte Anmeldungen werden "
+"nach 24 Stunden gelöscht. So kann niemand fremde Adressen anmelden oder eine "
+"Veranstaltung mit gefälschten Anmeldungen füllen."
+
+#: includes/class-settings.php:75
+msgid "Limit per IP address"
+msgstr "Limit pro IP-Adresse"
+
+#. translators: 1: number input, 2: minutes input
+#: includes/class-settings.php:80
+#, php-format
+msgid ""
+"At most %1$s registration attempts in %2$s minutes from the same IP address."
+msgstr ""
+"Höchstens %1$s Anmeldeversuche in %2$s Minuten von derselben IP-Adresse."
+
+#: includes/class-settings.php:85
+msgid ""
+"0 = no limit. Users who can manage events are never limited. Only a hash of "
+"the address is stored, and only for the time window."
+msgstr ""
+"0 = kein Limit. Benutzer, die Veranstaltungen verwalten dürfen, sind nie "
+"eingeschränkt. Gespeichert wird nur ein Hash der Adresse und nur für die "
+"Dauer des Zeitfensters."
+
+#: includes/class-settings.php:89
+msgid "Reverse proxy / CDN"
+msgstr "Reverse Proxy / CDN"
+
+#: includes/class-settings.php:91
+msgid ""
+"The site is behind a reverse proxy, load balancer or CDN (e.g. Cloudflare)"
+msgstr ""
+"Die Website läuft hinter einem Reverse Proxy, Load Balancer oder CDN (z. B. "
+"Cloudflare)"
+
+#: includes/class-settings.php:93
+msgid ""
+"Uses the visitor address from the CF-Connecting-IP, X-Forwarded-For or X-"
+"Real-IP header. Turn this on only if it is true: otherwise visitors could "
+"fake their address."
+msgstr ""
+"Verwendet die Besucheradresse aus dem Header CF-Connecting-IP, X-Forwarded-"
+"For oder X-Real-IP. Nur aktivieren, wenn das zutrifft – sonst könnten "
+"Besucher ihre Adresse fälschen."
+
+#. translators: %s: IP address
+#: includes/class-settings.php:98
+#, php-format
+msgid "Your address as seen with the current setting: %s"
+msgstr "Ihre Adresse mit der aktuellen Einstellung: %s"
+
+#: includes/class-settings.php:107
+msgid "Email templates"
+msgstr "E-Mail-Vorlagen"
+
+#: includes/class-settings.php:108
+msgid ""
+"These emails are sent automatically. Leave the default text, or change it to "
+"suit your events. Default texts are written in the site language; once you "
+"change a text, your version is used."
+msgstr ""
+"Diese E-Mails werden automatisch versendet. Sie können den Standardtext "
+"verwenden oder ihn an Ihre Veranstaltungen anpassen. Standardtexte sind in "
+"der Sprache der Website; sobald Sie einen Text ändern, wird Ihre Fassung "
+"verwendet."
+
+#: includes/class-settings.php:111
+msgid "Available placeholders"
+msgstr "Verfügbare Platzhalter"
+
+#: includes/class-settings.php:127
+msgid "customized"
+msgstr "angepasst"
+
+#: includes/class-settings.php:140
+msgid "Reset to the default text"
+msgstr "Auf den Standardtext zurücksetzen"
+
+#: includes/class-settings.php:142
+msgid "Save and send test to me"
+msgstr "Speichern und Test an mich senden"
+
+#: includes/class-settings.php:146
+msgid "Save settings"
+msgstr "Einstellungen speichern"
+
+#: includes/class-settings.php:154
+msgid "You are not allowed to change these settings."
+msgstr "Sie dürfen diese Einstellungen nicht ändern."
+
+#: simple-event-rsvp.php:55
+msgid "Simple Event RSVP needs The Events Calendar to be installed and active."
+msgstr "Simple Event RSVP benötigt das aktivierte Plugin The Events Calendar."

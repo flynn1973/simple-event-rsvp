@@ -1,0 +1,23 @@
+.serv-rsvp {
+	margin: 2em 0;
+	padding: 1.25em 1.5em;
+	border: 1px solid rgba(0, 0, 0, .15);
+	border-radius: 6px;
+}
+.serv-rsvp__title { margin-top: 0; }
+.serv-rsvp__spots { font-weight: 600; }
+.serv-rsvp__form input[type="text"],
+.serv-rsvp__form input[type="email"],
+.serv-rsvp__form textarea,
+.serv-rsvp__form select { width: 100%; max-width: 28em; box-sizing: border-box; }
+.serv-rsvp__form .serv-rsvp__qty select { width: auto; }
+.serv-rsvp__response { border: 0; padding: 0; margin: 0 0 1em; }
+.serv-rsvp__response label { margin-right: 1.5em; }
+.serv-rsvp__hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.serv-rsvp__msg { padding: .75em 1em; border-left: 4px solid; }
+.serv-rsvp__msg--ok { border-color: #2e7d32; background: #edf7ee; }
+.serv-rsvp__msg--info { border-color: #1565c0; background: #eaf2fb; }
+.serv-rsvp__msg--error { border-color: #c62828; background: #fdecea; }
+.serv-rsvp__bring { margin: 0 0 1em; }
+.serv-rsvp__extra { margin: .5em 0 0 1.75em; }
+.serv-rsvp__bring-toggle:not(:checked) ~ .serv-rsvp__extra { display: none; }

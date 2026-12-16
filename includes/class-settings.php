@@ -1,0 +1,197 @@
+<?php
+declare(strict_types=1);
+
+namespace SimpleEventRSVP;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Events → RSVP Settings: editable email templates.
+ */
+final class Settings {
+
+	public const SLUG = 'serv-settings';
+
+	public static function boot(): void {
+		add_action( 'admin_menu', [ self::class, 'menu' ], 20 );
+		add_action( 'admin_post_serv_save_templates', [ self::class, 'save' ] );
+	}
+
+	public static function page_url( array $extra = [] ): string {
+		return add_query_arg( [ 'post_type' => EventSettings::POST_TYPE, 'page' => self::SLUG ] + $extra, admin_url( 'edit.php' ) );
+	}
+
+	public static function menu(): void {
+		add_submenu_page(
+			'edit.php?post_type=' . EventSettings::POST_TYPE,
+			__( 'RSVP Settings', 'simple-event-rsvp' ),
+			__( 'RSVP Settings', 'simple-event-rsvp' ),
+			Admin::settings_capability(),
+			self::SLUG,
+			[ self::class, 'render' ]
+		);
+	}
+
+	public static function render(): void {
+		// phpcs:disable WordPress.Security.NonceVerification
+		?>
+		<div class="wrap">
+			<h1><?php esc_html_e( 'RSVP Settings', 'simple-event-rsvp' ); ?></h1>
+			<?php
+			if ( isset( $_GET['serv_saved'] ) ) {
+				echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', 'simple-event-rsvp' ) . '</p></div>';
+			}
+			if ( isset( $_GET['serv_test'] ) ) {
+				$ok = '1' === $_GET['serv_test'];
+				printf(
+					'<div class="notice notice-%s is-dismissible"><p>%s</p></div>',
+					$ok ? 'success' : 'error',
+					esc_html(
+						$ok
+							/* translators: %s: email address */
+							? sprintf( __( 'Test email sent to %s.', 'simple-event-rsvp' ), wp_get_current_user()->user_email )
+							: __( 'The test email could not be sent. Check your site\'s mail setup.', 'simple-event-rsvp' )
+					)
+				);
+			}
+			// phpcs:enable
+			$rl = RateLimit::settings();
+			?>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="serv_save_templates">
+				<?php wp_nonce_field( 'serv_save_templates' ); ?>
+
+			<h2><?php esc_html_e( 'Spam protection', 'simple-event-rsvp' ); ?></h2>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Email confirmation', 'simple-event-rsvp' ); ?></th>
+					<td>
+						<?php $confirm_opt = get_option( RateLimit::OPTION, [] ); ?>
+						<label><input type="checkbox" name="serv_confirm" value="1" <?php checked( ! is_array( $confirm_opt ) || ! array_key_exists( 'confirm', $confirm_opt ) || ! empty( $confirm_opt['confirm'] ) ); ?>> <?php esc_html_e( 'New registrations must be confirmed with a link sent by email (recommended)', 'simple-event-rsvp' ); ?></label>
+						<p class="description"><?php esc_html_e( 'Until the link is used, the registration takes no spot and does not appear in the attendee list. Unconfirmed registrations are deleted after 24 hours. This stops people from registering other people\'s addresses or filling an event with fake sign-ups.', 'simple-event-rsvp' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Limit per IP address', 'simple-event-rsvp' ); ?></th>
+					<td>
+						<?php
+						printf(
+							/* translators: 1: number input, 2: minutes input */
+							esc_html__( 'At most %1$s registration attempts in %2$s minutes from the same IP address.', 'simple-event-rsvp' ),
+							'<input type="number" min="0" max="1000" step="1" class="small-text" name="serv_rate_max" value="' . esc_attr( (string) $rl['max'] ) . '">',
+							'<input type="number" min="1" max="1440" step="1" class="small-text" name="serv_rate_window" value="' . esc_attr( (string) $rl['window'] ) . '">'
+						);
+						?>
+						<p class="description"><?php esc_html_e( '0 = no limit. Users who can manage events are never limited. Only a hash of the address is stored, and only for the time window.', 'simple-event-rsvp' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Reverse proxy / CDN', 'simple-event-rsvp' ); ?></th>
+					<td>
+						<label><input type="checkbox" name="serv_proxy" value="1" <?php checked( $rl['proxy'] ); ?>> <?php esc_html_e( 'The site is behind a reverse proxy, load balancer or CDN (e.g. Cloudflare)', 'simple-event-rsvp' ); ?></label>
+						<p class="description">
+							<?php esc_html_e( 'Uses the visitor address from the CF-Connecting-IP, X-Forwarded-For or X-Real-IP header. Turn this on only if it is true: otherwise visitors could fake their address.', 'simple-event-rsvp' ); ?>
+							<br>
+							<?php
+							printf(
+								/* translators: %s: IP address */
+								esc_html__( 'Your address as seen with the current setting: %s', 'simple-event-rsvp' ),
+								'<code>' . esc_html( RateLimit::client_ip( $rl['proxy'] ) ?: '—' ) . '</code>'
+							);
+							?>
+						</p>
+					</td>
+				</tr>
+			</table>
+
+			<h2><?php esc_html_e( 'Email templates', 'simple-event-rsvp' ); ?></h2>
+			<p><?php esc_html_e( 'These emails are sent automatically. Leave the default text, or change it to suit your events. Default texts are written in the site language; once you change a text, your version is used.', 'simple-event-rsvp' ); ?></p>
+
+			<details style="margin:1em 0 2em">
+				<summary style="cursor:pointer"><strong><?php esc_html_e( 'Available placeholders', 'simple-event-rsvp' ); ?></strong></summary>
+				<table class="widefat striped" style="max-width:50em;margin-top:.5em">
+					<tbody>
+					<?php foreach ( Mailer::placeholder_help() as $ph => $desc ) : ?>
+						<tr><td style="width:12em"><code><?php echo esc_html( $ph ); ?></code></td><td><?php echo esc_html( $desc ); ?></td></tr>
+					<?php endforeach; ?>
+					</tbody>
+				</table>
+			</details>
+
+				<?php foreach ( Mailer::template_info() as $key => [ $title, $when ] ) : ?>
+					<?php $t = Mailer::in_site_locale( static fn() => Mailer::template( $key ) ); // Show what attendees actually receive. ?>
+					<div class="postbox" style="padding:0 1.5em 1em;max-width:60em" id="serv-tpl-<?php echo esc_attr( $key ); ?>">
+						<h3>
+							<?php echo esc_html( $title ); ?>
+							<?php if ( Mailer::is_customized( $key ) ) : ?>
+								<span style="font-weight:normal;font-size:12px;color:#2271b1">— <?php esc_html_e( 'customized', 'simple-event-rsvp' ); ?></span>
+							<?php endif; ?>
+						</h3>
+						<p class="description"><?php echo esc_html( $when ); ?></p>
+						<p>
+							<label for="serv-subject-<?php echo esc_attr( $key ); ?>"><strong><?php esc_html_e( 'Subject', 'simple-event-rsvp' ); ?></strong></label><br>
+							<input type="text" class="large-text" id="serv-subject-<?php echo esc_attr( $key ); ?>" name="serv_tpl[<?php echo esc_attr( $key ); ?>][subject]" value="<?php echo esc_attr( $t['subject'] ); ?>">
+						</p>
+						<p>
+							<label for="serv-body-<?php echo esc_attr( $key ); ?>"><strong><?php esc_html_e( 'Message', 'simple-event-rsvp' ); ?></strong></label><br>
+							<textarea class="large-text code" rows="14" id="serv-body-<?php echo esc_attr( $key ); ?>" name="serv_tpl[<?php echo esc_attr( $key ); ?>][body]"><?php echo esc_textarea( $t['body'] ); ?></textarea>
+						</p>
+						<p>
+							<label><input type="checkbox" name="serv_reset[]" value="<?php echo esc_attr( $key ); ?>"> <?php esc_html_e( 'Reset to the default text', 'simple-event-rsvp' ); ?></label>
+							&nbsp;&nbsp;
+							<button type="submit" class="button" name="serv_test" value="<?php echo esc_attr( $key ); ?>"><?php esc_html_e( 'Save and send test to me', 'simple-event-rsvp' ); ?></button>
+						</p>
+					</div>
+				<?php endforeach; ?>
+				<?php submit_button( __( 'Save settings', 'simple-event-rsvp' ) ); ?>
+			</form>
+		</div>
+		<?php
+	}
+
+	public static function save(): void {
+		if ( ! current_user_can( Admin::settings_capability() ) ) {
+			wp_die( esc_html__( 'You are not allowed to change these settings.', 'simple-event-rsvp' ), '', [ 'response' => 403 ] );
+		}
+		check_admin_referer( 'serv_save_templates' );
+
+		$posted = isset( $_POST['serv_tpl'] ) && is_array( $_POST['serv_tpl'] ) ? wp_unslash( $_POST['serv_tpl'] ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- sanitised below.
+		$reset  = array_map( 'sanitize_key', (array) ( $_POST['serv_reset'] ?? [] ) );
+		$stored = [];
+
+		foreach ( Mailer::TEMPLATES as $key ) {
+			if ( in_array( $key, $reset, true ) || ! isset( $posted[ $key ] ) || ! is_array( $posted[ $key ] ) ) {
+				continue;
+			}
+			$default = Mailer::in_site_locale( static fn() => Mailer::default_template( $key ) );
+			$subject = sanitize_text_field( (string) ( $posted[ $key ]['subject'] ?? '' ) );
+			$body    = sanitize_textarea_field( str_replace( "\r\n", "\n", (string) ( $posted[ $key ]['body'] ?? '' ) ) );
+
+			// Text identical to the default is not stored, so it keeps following the site language.
+			$entry = [
+				'subject' => $subject === $default['subject'] ? '' : $subject,
+				'body'    => trim( $body ) === trim( $default['body'] ) ? '' : $body,
+			];
+			if ( '' !== $entry['subject'] || '' !== $entry['body'] ) {
+				$stored[ $key ] = $entry;
+			}
+		}
+		update_option( Mailer::OPTION, $stored, false );
+
+		$settings                = get_option( RateLimit::OPTION, [] );
+		$settings                = is_array( $settings ) ? $settings : [];
+		$settings['rate_max']    = min( 1000, absint( $_POST['serv_rate_max'] ?? 5 ) );
+		$settings['rate_window'] = min( 1440, max( 1, absint( $_POST['serv_rate_window'] ?? 10 ) ) );
+		$settings['proxy']       = ! empty( $_POST['serv_proxy'] );
+		$settings['confirm']     = ! empty( $_POST['serv_confirm'] );
+		update_option( RateLimit::OPTION, $settings, false );
+
+		$args = [ 'serv_saved' => 1 ];
+		$test = sanitize_key( $_POST['serv_test'] ?? '' );
+		if ( in_array( $test, Mailer::TEMPLATES, true ) ) {
+			$args['serv_test'] = Mailer::test( $test, wp_get_current_user()->user_email ) ? '1' : '0';
+		}
+		wp_safe_redirect( self::page_url( $args ) . ( $test ? '#serv-tpl-' . $test : '' ) );
+		exit;
+	}
+}

@@ -1,0 +1,120 @@
+=== Simple Event RSVP ===
+Requires at least: 6.5
+Requires PHP: 8.1
+Requires Plugins: the-events-calendar
+Stable tag: 1.4.1
+License: GPLv2 or later
+
+RSVPs for The Events Calendar: capacity, waitlist, custom attendee fields, cancellation links, attendee admin and CSV export.
+
+== Usage ==
+
+1. Activate the plugin (The Events Calendar must be active).
+2. Edit an event, open the "RSVP" box and tick "Enable RSVP for this event".
+3. Set capacity (0 = unlimited), waitlist, people per RSVP, an optional RSVP window,
+   extra fields and an optional organizer notification address.
+4. The RSVP form appears automatically on the single event page. To place it
+   yourself, add the shortcode [event_rsvp] (or [event_rsvp id="123"]) and disable
+   auto insertion with: add_filter( 'serv_auto_insert', '__return_false' );
+
+Attendees: Events → RSVP Attendees (filter, search, bulk change status, delete, Export CSV).
+
+== Emailing attendees ==
+
+At the bottom of Events → RSVP Attendees, "Email attendees" sends a message to the
+selected groups (Going / Waitlist / Cancelled). Each attendee gets an individual email.
+Messages are sent in the background (Action Scheduler if installed, otherwise WP-Cron),
+so large lists don't time out; "Sent messages" shows the progress. If WP-Cron is
+disabled (DISABLE_WP_CRON), make sure a real cron job calls wp-cron.php.
+Placeholders: {name} {event} {date} {people} {status} {event_link} {manage_link} {cancel_link}
+"Send test to me" sends a sample to your own address first. Tick "Also close RSVPs"
+when the event is cancelled. Sent messages are logged per event (date, subject, groups,
+count, sender).
+
+== Email confirmation ==
+
+By default a new registration only counts after the person clicks the link in a
+"Please confirm your registration" email and then "Confirm registration" on the event
+page. Until then it takes no spot and is not listed; it is discarded after 24 hours.
+The form always shows the same "check your inbox" message, so it does not reveal who is
+registered. Turn this off under Events → RSVP Settings, or with the
+serv_require_confirmation filter. Users who can manage events skip the confirmation.
+
+== Permissions ==
+
+Events → RSVP Settings needs manage_options (filter: serv_settings_capability).
+An event's attendee list, export and "Email attendees" need edit_tribe_events
+(filter: serv_capability) plus permission to edit that event.
+
+== Attendee emails ==
+
+Registration is a plain sign-up (no "can't go" option). Every confirmation email contains:
+* a "View or change your registration" link (change the number of people)
+* a "Cancel your registration" link. It opens a confirmation box on the event page;
+  the attendee clicks "Yes, cancel my registration" to confirm. (A second click is
+  deliberate: mail security scanners open links automatically.)
+
+Cancelling marks the registration as "Cancelled" (it stays visible in the admin list),
+frees the spots and moves waitlisted people up automatically; they get an email.
+Someone who cancelled can register again with the same email address.
+
+== Email templates ==
+
+Events → RSVP Settings: edit subject and text of every automatic email (confirmation,
+waitlist, moved up, cancelled, already registered, organizer notification), with
+placeholders such as {name}, {event}, {date}, {people}, {details}, {manage_link},
+{cancel_link}. "Reset to the default text" restores the built-in text, which follows
+the site language. "Save and send test to me" sends a sample to your own address.
+
+== Hooks ==
+
+* serv_auto_insert (bool)       – auto-append form to single event pages
+* serv_capability (string)      – capability for the admin screen, default edit_tribe_events
+* serv_csv_delimiter (string)   – default ','; use ';' for German-locale Excel
+* serv_mail (array)             – filter to, subject, body, headers of every email
+
+== Notes ==
+
+* Page caching: supported, no configuration needed (see below).
+* Emails go through wp_mail(); use an SMTP plugin for reliable delivery.
+* GDPR: integrates with Tools → Export/Erase Personal Data and adds privacy policy text.
+* Uninstall (deleting the plugin) removes the attendee table and settings, unless
+  SERV_KEEP_DATA is defined as true in wp-config.php.
+
+== Languages ==
+
+English (default) and German are included: languages/ has de_DE, de_AT and de_CH
+(Swiss spelling: ss instead of ß). The German uses the formal "Sie".
+The plugin follows the site language (Settings → General → Site Language). Admin
+screens follow each user's own profile language; emails to attendees and organizers
+are always sent in the site language.
+To change wording or add a language, open languages/simple-event-rsvp.pot in Poedit
+or use the Loco Translate plugin. Files placed in wp-content/languages/plugins/
+override the bundled ones and survive plugin updates.
+With a German site language the CSV export uses ";" so Excel opens it directly.
+
+== Page caching ==
+
+Works with WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache,
+Cache Enabler and similar, and with CDNs:
+* Event pages can stay cached. A small script (assets/rsvp.js) loads the current form
+  from GET /wp-json/serv/v1/form/{event_id}: live spot count, open/full state and a
+  fresh form token. The REST response is sent with no-store headers.
+* If the visitor has already started typing, only the token is refreshed.
+* Personal pages (links from attendee emails, the page after submitting) are never
+  cached: DONOTCACHEPAGE, LiteSpeed no-cache and no-store headers are sent.
+* Without JavaScript the cached form still works while its token is valid (12–24 h).
+* If WP Rocket "Delay JavaScript execution" is on, the refresh runs at the first
+  interaction; you can add "simple-event-rsvp/assets/rsvp.js" to its exclusions.
+* Disable the live refresh with: add_filter( 'serv_live_refresh', '__return_false' );
+
+== Spam protection ==
+
+* Hidden honeypot field and a time-limited form token.
+* One registration per email address per event.
+* Limit per IP address (Events → RSVP Settings → Spam protection): default 5 attempts
+  in 10 minutes; 0 turns it off. IPv6 is counted per /64 network. Users who can manage
+  events are never limited. Only a hash of the address is kept, for the time window.
+* Behind Cloudflare, a load balancer or reverse proxy, tick "Reverse proxy / CDN" —
+  otherwise all visitors share the proxy's address and hit the limit together. The
+  settings page shows which address is detected for you.

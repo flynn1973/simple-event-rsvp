@@ -1,0 +1,40 @@
+# Simple Event RSVP
+
+> [!WARNING]
+> **This is an experiment.** It is not a maintained product and has not been tested in
+> production. Read the code and test it on a staging site before you use it anywhere
+> real. Issues and pull requests may not get a response.
+
+A WordPress plugin that adds RSVPs to [The Events Calendar](https://wordpress.org/plugins/the-events-calendar/).
+
+## Features
+
+- RSVP form on single event pages (automatic, or with the `[event_rsvp]` shortcode)
+- Capacity limit, waitlist with automatic move-up, several people per RSVP
+- Optional RSVP window (opens/closes) and custom attendee fields
+- Email confirmation (double opt-in) before a registration counts
+- Personal links for attendees to view, change or cancel their registration
+- Editable email templates; optional organizer notifications
+- Admin attendee list with search, bulk status changes and CSV export
+- "Email attendees" messages, sent in the background (Action Scheduler or WP-Cron)
+- Per-IP rate limiting, honeypot, page-cache friendly live form refresh
+- GDPR personal data export and erasure
+- German translations (de_DE, de_AT, de_CH)
+
+## Requirements
+
+- WordPress 6.5+
+- PHP 8.1+
+- The Events Calendar
+- MySQL/MariaDB with `GET_LOCK()` support
+
+## Installation
+
+Copy this folder to `wp-content/plugins/simple-event-rsvp/` and activate the plugin.
+Then edit an event and tick "Enable RSVP for this event" in the RSVP box.
+
+See [`readme.txt`](readme.txt) for usage, settings, filters and permissions.
+
+## License
+
+GPL-2.0-or-later
