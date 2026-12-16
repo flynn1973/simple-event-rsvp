@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Requires PHP: 8.1
 Requires Plugins: the-events-calendar
-Stable tag: 1.4.1
+Stable tag: 1.5.0
 License: GPLv2 or later
 
 RSVPs for The Events Calendar: capacity, waitlist, custom attendee fields, cancellation links, attendee admin and CSV export.
@@ -118,3 +118,22 @@ Cache Enabler and similar, and with CDNs:
 * Behind Cloudflare, a load balancer or reverse proxy, tick "Reverse proxy / CDN" —
   otherwise all visitors share the proxy's address and hit the limit together. The
   settings page shows which address is detected for you.
+
+== Changelog ==
+
+= 1.5.0 =
+* New: email confirmation (double opt-in). A registration only takes a spot once the
+  link in the confirmation email is used; unconfirmed ones are discarded after 24 hours.
+  The form no longer reveals whether an address is already registered. On by default;
+  see Events → RSVP Settings.
+* New: "Email attendees" messages are sent in the background, with progress shown under
+  "Sent messages", so large lists no longer time out or get sent twice.
+* Changed: the waitlist is strictly first come, first served. A group waiting for seats
+  is no longer overtaken by smaller groups, and new sign-ups join the waitlist while
+  anyone is waiting.
+* Changed: "People per RSVP" can no longer exceed the capacity. Groups larger than the
+  capacity (e.g. after it was lowered) no longer block the waitlist.
+* Security: RSVP Settings need manage_options. Attendee lists, export and "Email
+  attendees" need permission to edit that particular event.
+* Privacy: personal pages send no referrer and remove the personal link from the
+  address bar after loading (filter: serv_clean_url).

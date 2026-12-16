@@ -1,5 +1,5 @@
 /**
- * Simple Event RSVP: live refresh for cached pages.
+ * Simple Event RSVP: live refresh for cached pages, and URL clean-up on personal pages.
  *
  * Event pages may be served from a page cache. This replaces the cached form with a
  * fresh one from the REST API (current spot count, open/full state and a valid form
@@ -57,6 +57,34 @@
 		document.addEventListener( 'DOMContentLoaded', init );
 	} else {
 		init();
+	}
+
+	/*
+	 * Personal pages (links from attendee emails): take the secret link out of the address
+	 * bar once the page has loaded, so it doesn't end up in the browser history, bookmarks,
+	 * screenshots or a shared URL. The page keeps working; the forms carry what they need.
+	 */
+	function cleanUrl() {
+		if ( ! document.querySelector( '.serv-rsvp[data-serv-personal]' ) || ! window.history || ! history.replaceState || ! window.URL ) {
+			return;
+		}
+		var url = new URL( window.location.href );
+		var changed = false;
+		[ 'serv_manage', 'serv_cancel', 'serv_confirm', 'serv_msg' ].forEach( function ( p ) {
+			if ( url.searchParams.has( p ) ) {
+				url.searchParams.delete( p );
+				changed = true;
+			}
+		} );
+		if ( changed ) {
+			history.replaceState( history.state, '', url.pathname + url.search + url.hash );
+		}
+	}
+
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', cleanUrl );
+	} else {
+		cleanUrl();
 	}
 
 	// Pages restored from the back/forward cache: refresh again.

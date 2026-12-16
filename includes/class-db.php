@@ -122,6 +122,24 @@ final class DB {
 	}
 
 	/**
+	 * Waitlisted attendees who are in the queue: signed up before $before_id (0 = anyone),
+	 * not $exclude_id, and not larger than the capacity (those can never move up).
+	 */
+	public static function waiting_ahead( int $event_id, int $capacity, int $before_id = 0, int $exclude_id = 0 ): int {
+		global $wpdb;
+		$t = self::table();
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$t} WHERE event_id = %d AND status = 'waitlist' AND id <> %d AND id < %d AND quantity <= %d",
+				$event_id,
+				$exclude_id,
+				$before_id > 0 ? $before_id : PHP_INT_MAX,
+				$capacity
+			)
+		);
+	}
+
+	/**
 	 * Per-status totals for an event.
 	 *
 	 * @return array{going:int,going_rsvps:int,waitlist:int,waitlist_rsvps:int,not_going:int}

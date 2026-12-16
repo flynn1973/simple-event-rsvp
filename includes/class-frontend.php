@@ -22,6 +22,7 @@ final class Frontend {
 		add_filter( 'the_content', [ $this, 'append_to_block_events' ], 20 );
 		add_action( 'wp_enqueue_scripts', [ $this, 'register_assets' ] );
 		add_action( 'template_redirect', [ $this, 'maybe_nocache' ], 0 );
+		add_action( 'wp_head', [ $this, 'maybe_referrer_meta' ], 1 );
 		add_action( 'rest_api_init', [ $this, 'register_rest' ] );
 
 		foreach ( [ 'serv_rsvp' => 'handle_submit', 'serv_update' => 'handle_update', 'serv_confirm' => 'handle_confirm' ] as $action => $method ) {
@@ -64,6 +65,14 @@ final class Frontend {
 			nocache_headers();
 			header( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0, private' );
 			header( 'X-LiteSpeed-Cache-Control: no-cache' );
+			header( 'Referrer-Policy: no-referrer' ); // Never send the personal link to other sites.
+		}
+	}
+
+	/** Same as the Referrer-Policy header, for setups where headers were already sent. */
+	public function maybe_referrer_meta(): void {
+		if ( self::is_personal_request() ) {
+			echo '<meta name="referrer" content="no-referrer">' . "\n";
 		}
 	}
 
@@ -169,6 +178,10 @@ final class Frontend {
 			// The page may come from a page cache: refresh the form from the REST API.
 			wp_enqueue_script( 'serv-rsvp' );
 			$live = ' data-serv-live="' . esc_url( rest_url( 'serv/v1/form/' . $event_id ) ) . '"';
+		} elseif ( self::is_personal_request() && apply_filters( 'serv_clean_url', true ) ) {
+			// Remove the personal link from the address bar (history, bookmarks, screenshots, sharing).
+			wp_enqueue_script( 'serv-rsvp' );
+			$live = ' data-serv-personal="1"';
 		}
 
 		ob_start();
@@ -241,6 +254,9 @@ final class Frontend {
 		$full = false;
 		if ( $s['capacity'] > 0 ) {
 			$left = max( 0, $s['capacity'] - DB::going_count( $event_id ) );
+			if ( $s['waitlist'] && DB::waiting_ahead( $event_id, $s['capacity'] ) > 0 ) {
+				$left = 0; // Free seats are reserved for the people already waiting.
+			}
 			if ( $left > 0 ) {
 				/* translators: 1: spots left, 2: capacity */
 				echo '<p class="serv-rsvp__spots">' . esc_html( sprintf( _n( '%1$d of %2$d spot left', '%1$d of %2$d spots left', $left, 'simple-event-rsvp' ), $left, $s['capacity'] ) ) . '</p>';
@@ -663,7 +679,12 @@ final class Frontend {
 					}
 				}
 			} elseif ( $qty !== $a['quantity'] || 'not_going' === $a['status'] ) {
-				$place = Rsvp::placement( $event_id, $qty, $a['id'] );
+				if ( 'going' === $a['status'] && $qty <= $a['quantity'] ) {
+					$place = 'going'; // Fewer seats always fit.
+				} else {
+					// A waitlisted attendee keeps their place in the queue: only earlier sign-ups count.
+					$place = Rsvp::placement( $event_id, $qty, $a['id'], 'waitlist' === $a['status'] ? $a['id'] : 0 );
+				}
 				if ( 'going' === $a['status'] && 'going' !== $place ) {
 					$msg = 'nospace'; // Never drop someone from "going" to the waitlist for asking for more seats.
 				} elseif ( '' === $place ) {

@@ -22,12 +22,17 @@ final class EventSettings {
 	 * @return array{enabled:bool,capacity:int,waitlist:bool,max_qty:int,opens:string,closes:string,fields_raw:string,fields:array,notify:string}
 	 */
 	public static function get( int $event_id ): array {
-		$raw = (string) get_post_meta( $event_id, '_serv_fields', true );
+		$raw      = (string) get_post_meta( $event_id, '_serv_fields', true );
+		$capacity = max( 0, (int) get_post_meta( $event_id, '_serv_capacity', true ) );
+		$max_qty  = max( 1, (int) get_post_meta( $event_id, '_serv_max_qty', true ) );
+		if ( $capacity > 0 ) {
+			$max_qty = min( $max_qty, $capacity ); // A group larger than the event could never get in.
+		}
 		return [
 			'enabled'    => '1' === get_post_meta( $event_id, '_serv_enabled', true ),
-			'capacity'   => max( 0, (int) get_post_meta( $event_id, '_serv_capacity', true ) ),
+			'capacity'   => $capacity,
 			'waitlist'   => '1' === get_post_meta( $event_id, '_serv_waitlist', true ),
-			'max_qty'    => max( 1, (int) get_post_meta( $event_id, '_serv_max_qty', true ) ),
+			'max_qty'    => $max_qty,
 			'opens'      => (string) get_post_meta( $event_id, '_serv_opens', true ),
 			'closes'     => (string) get_post_meta( $event_id, '_serv_closes', true ),
 			'fields_raw' => $raw,
@@ -140,7 +145,7 @@ final class EventSettings {
 				<th scope="row"><label for="serv_max_qty"><?php esc_html_e( 'People per RSVP', 'simple-event-rsvp' ); ?></label></th>
 				<td>
 					<input type="number" min="1" max="50" step="1" id="serv_max_qty" name="serv_max_qty" value="<?php echo esc_attr( (string) $s['max_qty'] ); ?>" class="small-text">
-					<p class="description"><?php esc_html_e( 'Maximum number of people one person can register (including themselves).', 'simple-event-rsvp' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Maximum number of people one person can register (including themselves). Never more than the capacity.', 'simple-event-rsvp' ); ?></p>
 				</td>
 			</tr>
 			<tr>
