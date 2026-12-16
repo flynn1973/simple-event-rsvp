@@ -62,19 +62,26 @@ final class Privacy {
 	public static function erase( string $email, int|string $page = 1 ): array {
 		$rows     = DB::by_email( strtolower( $email ), self::PAGE, 0 ); // Always page 1: rows are deleted as we go.
 		$promoted = [];
-		$events   = [];
+		$by_event = [];
 		foreach ( $rows as $r ) {
-			DB::delete( $r['id'] );
-			if ( 'going' === $r['status'] ) {
-				$events[ $r['event_id'] ] = true;
-			}
+			$by_event[ $r['event_id'] ][] = $r;
 		}
-		foreach ( array_keys( $events ) as $event_id ) {
-			if ( DB::lock( $event_id ) ) {
-				try {
-					$promoted = array_merge( $promoted, Rsvp::promote_waitlist( $event_id ) );
-				} finally {
-					DB::unlock( $event_id );
+		foreach ( $by_event as $event_id => $event_rows ) {
+			// Delete under the event lock, so it can't race with a registration or update.
+			// Erasure must happen even if the lock can't be had; then only promotion is skipped.
+			$locked = DB::lock( (int) $event_id );
+			try {
+				$freed = false;
+				foreach ( $event_rows as $r ) {
+					DB::delete( $r['id'] );
+					$freed = $freed || 'going' === $r['status'];
+				}
+				if ( $locked && $freed ) {
+					$promoted = array_merge( $promoted, Rsvp::promote_waitlist( (int) $event_id ) );
+				}
+			} finally {
+				if ( $locked ) {
+					DB::unlock( (int) $event_id );
 				}
 			}
 		}

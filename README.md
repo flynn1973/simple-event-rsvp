@@ -35,6 +35,31 @@ Then edit an event and tick "Enable RSVP for this event" in the RSVP box.
 
 See [`readme.txt`](readme.txt) for usage, settings, filters and permissions.
 
+## Development
+
+Tests need only PHP 8.1+ (no PHPUnit, no WordPress install):
+
+```sh
+php tests/run.php
+```
+
+The database tests run against a **throwaway** MySQL/MariaDB database (they drop and
+create tables prefixed `wptest_`) and are skipped unless you pass one:
+
+```sh
+SERV_TEST_DB_NAME=serv_test SERV_TEST_DB_USER=root SERV_TEST_DB_PASSWORD=secret php tests/run.php
+```
+
+Static analysis and coding standards (needs Composer):
+
+```sh
+composer install
+composer phpstan
+composer phpcs
+```
+
+GitHub Actions runs all of these on every push and pull request.
+
 ## License
 
 GPL-2.0-or-later. See [`LICENSE`](LICENSE) for the full text of the GNU General Public

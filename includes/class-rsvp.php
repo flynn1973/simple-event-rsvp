@@ -18,13 +18,13 @@ final class Rsvp {
 	/**
 	 * Where a "going" request for $qty people lands.
 	 *
-	 * @param int $exclude_id Attendee making the request (their current seats are not counted).
-	 * @param int $queue_id   Set when a waitlisted attendee asks: only people who signed up
-	 *                        before them count as "waiting ahead".
+	 * @param int        $exclude_id Attendee making the request (their current seats are not counted).
+	 * @param array|null $queued     Set when a waitlisted attendee asks: only people ahead of
+	 *                               them in the queue count as "waiting ahead".
 	 * @return 'going'|'waitlist'|'' Empty string means no place (full, no waitlist, or the
 	 *                               group is larger than the capacity).
 	 */
-	public static function placement( int $event_id, int $qty, int $exclude_id = 0, int $queue_id = 0 ): string {
+	public static function placement( int $event_id, int $qty, int $exclude_id = 0, ?array $queued = null ): string {
 		$s   = EventSettings::get( $event_id );
 		$cap = $s['capacity'];
 		if ( 0 === $cap ) {
@@ -33,7 +33,7 @@ final class Rsvp {
 		if ( $qty > $cap ) {
 			return '';
 		}
-		$waiting_ahead = $s['waitlist'] && DB::waiting_ahead( $event_id, $cap, $queue_id, $exclude_id ) > 0;
+		$waiting_ahead = $s['waitlist'] && DB::waiting_ahead( $event_id, $cap, $queued, $exclude_id ) > 0;
 		if ( ! $waiting_ahead && DB::going_count( $event_id, $exclude_id ) + $qty <= $cap ) {
 			return 'going';
 		}

@@ -48,7 +48,8 @@ final class EventSettings {
 	 * @return list<array{label:string,type:string,options:list<string>,required:bool}>
 	 */
 	public static function parse_fields( string $raw ): array {
-		$out = [];
+		$out  = [];
+		$seen = [];
 		foreach ( preg_split( '/\R/', $raw ) ?: [] as $line ) {
 			$line = trim( $line );
 			if ( '' === $line ) {
@@ -62,12 +63,18 @@ final class EventSettings {
 			$spec    = $parts[1] ?? 'text';
 			$options = [];
 			if ( 0 === stripos( $spec, 'select:' ) ) {
-				$options = array_values( array_filter( array_map( 'trim', explode( ',', substr( $spec, 7 ) ) ), 'strlen' ) );
+				$options = array_values( array_filter( array_map( 'trim', explode( ',', substr( $spec, 7 ) ) ), static fn( string $o ): bool => '' !== $o ) );
 				$type    = $options ? 'select' : 'text';
 			} else {
 				$spec = strtolower( $spec );
 				$type = in_array( $spec, [ 'text', 'textarea', 'checkbox' ], true ) ? $spec : 'text';
 			}
+			// Answers are stored by label, so labels must be unique: "Phone", "Phone (2)", ...
+			$base = $label;
+			for ( $n = 2; isset( $seen[ strtolower( $label ) ] ); $n++ ) {
+				$label = $base . ' (' . $n . ')';
+			}
+			$seen[ strtolower( $label ) ] = true;
 			$required = in_array( 'required', array_map( 'strtolower', array_slice( $parts, 2 ) ), true );
 			$out[]    = [ 'label' => $label, 'type' => $type, 'options' => $options, 'required' => $required ];
 		}

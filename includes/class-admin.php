@@ -110,8 +110,8 @@ final class Admin {
 				if ( ! $a || $a['event_id'] !== $event_id ) {
 					continue;
 				}
-				if ( 'going' === $a['status'] && in_array( $action, [ 'delete', 'not_going' ], true ) ) {
-					$freed = true;
+				if ( 'going' === $a['status'] && 'going' !== $action ) {
+					$freed = true; // Moved to the waitlist (back of the queue), cancelled or deleted.
 				}
 				if ( 'delete' === $action ) {
 					DB::delete( $id );
@@ -148,7 +148,7 @@ final class Admin {
 			[
 				'post_type'                    => EventSettings::POST_TYPE,
 				'post_status'                  => [ 'publish', 'future', 'draft', 'pending', 'private' ],
-				'numberposts'                  => 500,
+				'numberposts'                  => (int) apply_filters( 'serv_admin_events_limit', 500 ),
 				'tribe_suppress_query_filters' => true,
 				'meta_query'                   => [ // phpcs:ignore WordPress.DB.SlowDBQuery
 					'enabled' => [ 'key' => '_serv_enabled', 'value' => '1' ],
@@ -165,6 +165,14 @@ final class Admin {
 		$event_id = absint( $_GET['event'] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification
 		if ( ! $event_id && $events ) {
 			$event_id = $events[0]->ID;
+		}
+		// The list holds the newest RSVP_EVENTS_LIMIT events; older ones are reached by link
+		// (e.g. from the events list column) and are added so the dropdown shows them.
+		if ( $event_id && self::can_manage_event( $event_id ) && ! in_array( $event_id, wp_list_pluck( $events, 'ID' ), true ) ) {
+			$current = get_post( $event_id );
+			if ( $current ) {
+				$events[] = $current;
+			}
 		}
 		?>
 		<div class="wrap">

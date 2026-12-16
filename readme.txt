@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Requires PHP: 8.1
 Requires Plugins: the-events-calendar
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 License: GPLv2 or later
 
 RSVPs for The Events Calendar: capacity, waitlist, custom attendee fields, cancellation links, attendee admin and CSV export.
@@ -120,6 +120,26 @@ Cache Enabler and similar, and with CDNs:
   settings page shows which address is detected for you.
 
 == Changelog ==
+
+= 1.6.0 =
+* Changed: "Move to waitlist" in the attendee list puts the person at the back of the
+  queue and gives their seats to the next people waiting. (Database update: the waitlist
+  is now ordered by when someone joined it.)
+* New: one-time notice for sites updating from 1.4 that email confirmation is now on.
+* New: when fewer spots are left than a group may have, the form says that larger groups
+  join the waitlist (or, without a waitlist, offers only the group sizes that still fit).
+* New: works where MySQL named locks (GET_LOCK) are unavailable, e.g. some Galera
+  clusters, by falling back to a lock row in the options table (filter: serv_lock_method).
+* Fixed: re-registering through a manage link is no longer possible while RSVP is
+  switched off for the event.
+* Fixed: [event_rsvp id="…"] shows no form for events that are not published.
+* Fixed: two extra fields with the same label no longer overwrite each other's answers.
+* Fixed: GDPR erasure deletes registrations under the event lock.
+* Fixed: uninstalling on multisite removes the data of every site.
+* Fixed: the attendee screen can show events beyond the newest 500 when opened by link
+  (filter: serv_admin_events_limit).
+* Development: unit and database tests (php tests/run.php), PHPStan, PHPCS and GitHub
+  Actions CI.
 
 = 1.5.0 =
 * New: email confirmation (double opt-in). A registration only takes a spot once the

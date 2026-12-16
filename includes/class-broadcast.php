@@ -45,8 +45,8 @@ final class Broadcast {
 			return 0;
 		}
 
-		$job    = bin2hex( random_bytes( 8 ) );
-		$log_id = add_post_meta(
+		$job = bin2hex( random_bytes( 8 ) );
+		add_post_meta(
 			$event_id,
 			'_serv_mail_log',
 			[
@@ -70,7 +70,6 @@ final class Broadcast {
 				'remaining' => $ids,
 				'sent'      => 0,
 				'failed'    => 0,
-				'log_id'    => (int) $log_id,
 			],
 			'',
 			false
@@ -107,7 +106,7 @@ final class Broadcast {
 			}
 
 			$more = (bool) $j['remaining'];
-			self::update_log( $j, ! $more );
+			self::update_log( $job, $j, ! $more );
 			if ( $more ) {
 				update_option( $key, $j, false );
 			} else {
@@ -145,15 +144,15 @@ final class Broadcast {
 		}
 	}
 
-	private static function update_log( array $j, bool $done ): void {
-		$meta = get_metadata_by_mid( 'post', (int) $j['log_id'] );
-		if ( ! $meta || ! is_array( $meta->meta_value ) ) {
-			return;
+	/** Update this job's entry in the event's message log (found by its job id). */
+	private static function update_log( string $job, array $j, bool $done ): void {
+		$event_id = (int) $j['event_id'];
+		foreach ( (array) get_post_meta( $event_id, '_serv_mail_log' ) as $old ) {
+			if ( is_array( $old ) && ( $old['job'] ?? '' ) === $job ) {
+				$new = array_merge( $old, [ 'sent' => (int) $j['sent'], 'failed' => (int) $j['failed'], 'done' => $done ] );
+				update_post_meta( $event_id, '_serv_mail_log', $new, $old );
+				return;
+			}
 		}
-		$entry           = $meta->meta_value;
-		$entry['sent']   = (int) $j['sent'];
-		$entry['failed'] = (int) $j['failed'];
-		$entry['done']   = $done;
-		update_metadata_by_mid( 'post', (int) $j['log_id'], $entry );
 	}
 }

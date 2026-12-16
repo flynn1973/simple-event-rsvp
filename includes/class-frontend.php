@@ -157,7 +157,7 @@ final class Frontend {
 	}
 
 	public function render( int $event_id ): string {
-		if ( ! $event_id || EventSettings::POST_TYPE !== get_post_type( $event_id ) || isset( $this->rendered[ $event_id ] ) ) {
+		if ( ! $event_id || EventSettings::POST_TYPE !== get_post_type( $event_id ) || 'publish' !== get_post_status( $event_id ) || isset( $this->rendered[ $event_id ] ) ) {
 			return '';
 		}
 		$s = EventSettings::get( $event_id );
@@ -252,6 +252,7 @@ final class Frontend {
 		}
 
 		$full = false;
+		$left = null; // null = unlimited.
 		if ( $s['capacity'] > 0 ) {
 			$left = max( 0, $s['capacity'] - DB::going_count( $event_id ) );
 			if ( $s['waitlist'] && DB::waiting_ahead( $event_id, $s['capacity'] ) > 0 ) {
@@ -282,7 +283,19 @@ final class Frontend {
 				<input type="email" name="serv_email" required maxlength="190" autocomplete="email"></label></p>
 
 			<?php if ( $s['max_qty'] > 1 ) : ?>
-				<?php $this->bring_fields( $event_id, $s['max_qty'], 0 ); ?>
+				<?php
+				$max_qty = $s['max_qty'];
+				$hint    = '';
+				if ( null !== $left && $left > 0 && $left < $max_qty ) {
+					if ( $s['waitlist'] ) {
+						/* translators: %d: spots left */
+						$hint = sprintf( _n( 'Only %d spot is left: larger groups join the waitlist.', 'Only %d spots are left: larger groups join the waitlist.', $left, 'simple-event-rsvp' ), $left );
+					} else {
+						$max_qty = $left; // Larger groups could not register at all.
+					}
+				}
+				$this->bring_fields( $event_id, $max_qty, 0, $hint );
+				?>
 			<?php endif; ?>
 
 			<?php $this->render_custom_fields( $s['fields'] ); ?>
@@ -324,7 +337,10 @@ final class Frontend {
 	 * "I'd like to bring other people" checkbox; the number dropdown only shows when it is ticked
 	 * (pure CSS, so it also works after the live refresh replaced the form).
 	 */
-	private function bring_fields( int $event_id, int $max_qty, int $extra_now ): void {
+	private function bring_fields( int $event_id, int $max_qty, int $extra_now, string $hint = '' ): void {
+		if ( $max_qty <= 1 ) {
+			return;
+		}
 		$id = 'serv-bring-' . $event_id;
 		?>
 		<div class="serv-rsvp__bring">
@@ -337,6 +353,9 @@ final class Frontend {
 						<option value="<?php echo (int) $n; ?>" <?php selected( $n, max( 1, $extra_now ) ); ?>><?php echo (int) $n; ?></option>
 					<?php endfor; ?>
 				</select>
+				<?php if ( '' !== $hint ) : ?>
+					<br><small class="serv-rsvp__hint"><?php echo esc_html( $hint ); ?></small>
+				<?php endif; ?>
 			</p>
 		</div>
 		<?php
@@ -652,7 +671,7 @@ final class Frontend {
 		$s     = EventSettings::get( $event_id );
 		$open  = 'open' === EventSettings::window_state( $event_id, $s );
 		$going = 'going' === sanitize_key( $_POST['serv_response'] ?? '' );
-		if ( $going && ! $open ) {
+		if ( $going && ( ! $open || ! $s['enabled'] ) ) {
 			$this->back( $url, 'closed', $a['token'] );
 		}
 		$qty = $going ? self::posted_qty( $s['max_qty'] ) : 0;
@@ -682,8 +701,8 @@ final class Frontend {
 				if ( 'going' === $a['status'] && $qty <= $a['quantity'] ) {
 					$place = 'going'; // Fewer seats always fit.
 				} else {
-					// A waitlisted attendee keeps their place in the queue: only earlier sign-ups count.
-					$place = Rsvp::placement( $event_id, $qty, $a['id'], 'waitlist' === $a['status'] ? $a['id'] : 0 );
+					// A waitlisted attendee keeps their place in the queue: only people ahead of them count.
+					$place = Rsvp::placement( $event_id, $qty, $a['id'], 'waitlist' === $a['status'] ? $a : null );
 				}
 				if ( 'going' === $a['status'] && 'going' !== $place ) {
 					$msg = 'nospace'; // Never drop someone from "going" to the waitlist for asking for more seats.

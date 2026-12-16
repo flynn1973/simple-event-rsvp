@@ -1,0 +1,9 @@
+parameters:
+	level: 5
+	phpVersion: 80100
+	paths:
+		- simple-event-rsvp.php
+		- uninstall.php
+		- includes
+	bootstrapFiles:
+		- tests/phpstan-bootstrap.php

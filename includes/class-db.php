@@ -36,6 +36,7 @@ final class DB {
   token char(32) NOT NULL,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
+  queued_at datetime NULL,
   PRIMARY KEY  (id),
   KEY event_status (event_id,status),
   KEY email (email),
@@ -43,13 +44,22 @@ final class DB {
 ) {$charset};"
 		);
 
+		// DB 2: waitlist order is by the time someone joined the waitlist (queued_at).
+		$wpdb->query( "UPDATE {$table} SET queued_at = created_at WHERE queued_at IS NULL" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
 		update_option( 'serv_db_version', DB_VERSION );
 	}
 
 	public static function maybe_upgrade(): void {
-		if ( get_option( 'serv_db_version' ) !== DB_VERSION ) {
-			self::install();
+		$installed = get_option( 'serv_db_version' );
+		if ( $installed === DB_VERSION ) {
+			return;
 		}
+		if ( '1' === $installed ) {
+			// Updated from 1.4: tell admins that email confirmation is now on.
+			update_option( 'serv_notice_confirm', 1, false );
+		}
+		self::install();
 	}
 
 	public static function status_label( string $status ): string {
@@ -61,31 +71,94 @@ final class DB {
 		};
 	}
 
+	/*
+	 * ---------------------------------------------------------------------
+	 * Locks
+	 * ---------------------------------------------------------------------
+	 *
+	 * MySQL/MariaDB named locks (GET_LOCK) by default. Where GET_LOCK is not available
+	 * (it fails, e.g. on some Galera clusters or SQL proxies), a row in the options table
+	 * is used instead: inserting it is atomic thanks to the unique option_name. Rows left
+	 * behind by a crashed request are removed after LOCK_STALE seconds.
+	 * Filter serv_lock_method: 'auto' (default), 'mysql' or 'option'.
+	 */
+
+	private const LOCK_STALE = 120;
+
+	/** @var array<string,string> lock name => method that holds it */
+	private static array $held = [];
+
 	/** Serialise access per event so capacity checks cannot race. */
 	public static function lock( int $event_id ): bool {
-		global $wpdb;
-		return '1' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', self::lock_name( $event_id ), 10 ) );
+		return self::acquire( self::lock_name( (string) $event_id ), 10 );
 	}
 
 	public static function unlock( int $event_id ): void {
-		global $wpdb;
-		$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::lock_name( $event_id ) ) );
+		self::free( self::lock_name( (string) $event_id ) );
 	}
 
 	/** Non-blocking named lock (e.g. one runner per email job). */
 	public static function try_lock( string $name ): bool {
-		global $wpdb;
-		return '1' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', substr( 'serv_' . $wpdb->prefix . $name, 0, 64 ) ) );
+		return self::acquire( self::lock_name( $name ), 0 );
 	}
 
 	public static function release( string $name ): void {
-		global $wpdb;
-		$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', substr( 'serv_' . $wpdb->prefix . $name, 0, 64 ) ) );
+		self::free( self::lock_name( $name ) );
 	}
 
-	private static function lock_name( int $event_id ): string {
+	private static function lock_name( string $name ): string {
 		global $wpdb;
-		return substr( 'serv_' . $wpdb->prefix . $event_id, 0, 64 );
+		return substr( 'serv_' . $wpdb->prefix . $name, 0, 64 );
+	}
+
+	private static function acquire( string $name, int $timeout ): bool {
+		global $wpdb;
+		$method = (string) apply_filters( 'serv_lock_method', 'auto' );
+
+		if ( 'option' !== $method ) {
+			$suppress = $wpdb->suppress_errors( true );
+			$result   = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $name, $timeout ) );
+			$wpdb->suppress_errors( $suppress );
+			if ( '1' === (string) $result ) {
+				self::$held[ $name ] = 'mysql';
+				return true;
+			}
+			if ( '0' === (string) $result || 'mysql' === $method ) {
+				return false; // Timed out: someone else holds it.
+			}
+			// NULL: GET_LOCK is not available here. Fall back to the options table.
+		}
+
+		$key      = '_serv_lock_' . md5( $name );
+		$deadline = microtime( true ) + $timeout;
+		while ( true ) {
+			$inserted = $wpdb->query(
+				$wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $key, (string) time() )
+			);
+			if ( 1 === (int) $inserted ) {
+				self::$held[ $name ] = 'option';
+				return true;
+			}
+			$removed = $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND CAST(option_value AS UNSIGNED) < %d", $key, time() - self::LOCK_STALE ) );
+			if ( $removed ) {
+				continue; // A stale lock was removed: try again right away.
+			}
+			if ( microtime( true ) >= $deadline ) {
+				return false;
+			}
+			usleep( 100000 );
+		}
+	}
+
+	private static function free( string $name ): void {
+		global $wpdb;
+		$method = self::$held[ $name ] ?? '';
+		unset( self::$held[ $name ] );
+		if ( 'option' === $method ) {
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s", '_serv_lock_' . md5( $name ) ) );
+		} elseif ( 'mysql' === $method ) {
+			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $name ) );
+		}
 	}
 
 	public static function get( int $id ): ?array {
@@ -122,21 +195,23 @@ final class DB {
 	}
 
 	/**
-	 * Waitlisted attendees who are in the queue: signed up before $before_id (0 = anyone),
-	 * not $exclude_id, and not larger than the capacity (those can never move up).
+	 * Waitlisted attendees who are in the queue ahead of $before (an attendee row; null =
+	 * count everyone waiting), other than $exclude_id, and not larger than the capacity
+	 * (those can never move up).
 	 */
-	public static function waiting_ahead( int $event_id, int $capacity, int $before_id = 0, int $exclude_id = 0 ): int {
+	public static function waiting_ahead( int $event_id, int $capacity, ?array $before = null, int $exclude_id = 0 ): int {
 		global $wpdb;
-		$t = self::table();
-		return (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$t} WHERE event_id = %d AND status = 'waitlist' AND id <> %d AND id < %d AND quantity <= %d",
-				$event_id,
-				$exclude_id,
-				$before_id > 0 ? $before_id : PHP_INT_MAX,
-				$capacity
-			)
-		);
+		$t      = self::table();
+		$sql    = "SELECT COUNT(*) FROM {$t} WHERE event_id = %d AND status = 'waitlist' AND id <> %d AND quantity <= %d";
+		$params = [ $event_id, $exclude_id, $capacity ];
+		if ( $before ) {
+			$pos      = (string) ( $before['queued_at'] ?? '' ) !== '' ? (string) $before['queued_at'] : (string) $before['created_at'];
+			$sql     .= ' AND ( COALESCE(queued_at, created_at) < %s OR ( COALESCE(queued_at, created_at) = %s AND id < %d ) )';
+			$params[] = $pos;
+			$params[] = $pos;
+			$params[] = (int) $before['id'];
+		}
+		return (int) $wpdb->get_var( $wpdb->prepare( $sql, ...$params ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 	}
 
 	/**
@@ -181,8 +256,9 @@ final class DB {
 				'token'      => bin2hex( random_bytes( 16 ) ),
 				'created_at' => $now,
 				'updated_at' => $now,
+				'queued_at'  => $now,
 			],
-			[ '%d', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s' ]
+			[ '%d', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s' ]
 		);
 		return (int) $wpdb->insert_id;
 	}
@@ -194,6 +270,12 @@ final class DB {
 			$allowed['fields'] = wp_json_encode( $allowed['fields'] );
 		}
 		$allowed['updated_at'] = current_time( 'mysql', true );
+		if ( isset( $allowed['status'] ) && 'waitlist' === $allowed['status'] ) {
+			$current = self::get( $id );
+			if ( $current && 'waitlist' !== $current['status'] ) {
+				$allowed['queued_at'] = $allowed['updated_at']; // Joins the back of the waitlist.
+			}
+		}
 		$wpdb->update( self::table(), $allowed, [ 'id' => $id ] );
 	}
 
@@ -213,7 +295,7 @@ final class DB {
 		$t = self::table();
 		return array_map(
 			[ self::class, 'hydrate' ],
-			$wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE event_id = %d AND status = 'waitlist' ORDER BY id ASC", $event_id ), ARRAY_A )
+			$wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE event_id = %d AND status = 'waitlist' ORDER BY COALESCE(queued_at, created_at) ASC, id ASC", $event_id ), ARRAY_A )
 		);
 	}
 
@@ -222,7 +304,7 @@ final class DB {
 		$t = self::table();
 		return array_map(
 			[ self::class, 'hydrate' ],
-			$wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE event_id = %d ORDER BY FIELD(status,'going','waitlist','not_going'), id ASC", $event_id ), ARRAY_A )
+			$wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE event_id = %d ORDER BY FIELD(status,'going','waitlist','not_going'), COALESCE(queued_at, created_at) ASC, id ASC", $event_id ), ARRAY_A )
 		);
 	}
 

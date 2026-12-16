@@ -15,6 +15,35 @@ final class Settings {
 	public static function boot(): void {
 		add_action( 'admin_menu', [ self::class, 'menu' ], 20 );
 		add_action( 'admin_post_serv_save_templates', [ self::class, 'save' ] );
+		add_action( 'admin_notices', [ self::class, 'update_notice' ] );
+		add_action( 'admin_post_serv_dismiss_notice', [ self::class, 'dismiss_notice' ] );
+	}
+
+	/** One-time notice after updating from 1.4: email confirmation is now required. */
+	public static function update_notice(): void {
+		if ( ! get_option( 'serv_notice_confirm' ) || ! current_user_can( Admin::settings_capability() ) ) {
+			return;
+		}
+		$dismiss = wp_nonce_url( admin_url( 'admin-post.php?action=serv_dismiss_notice' ), 'serv_dismiss_notice' );
+		printf(
+			'<div class="notice notice-info"><p><strong>%s</strong> %s</p><p><a class="button button-primary" href="%s">%s</a> <a class="button" href="%s">%s</a></p></div>',
+			esc_html__( 'Simple Event RSVP:', 'simple-event-rsvp' ),
+			esc_html__( 'New registrations now have to be confirmed with a link sent by email before they take a spot. This protects your events from fake sign-ups. You can turn it off in the RSVP settings.', 'simple-event-rsvp' ),
+			esc_url( $dismiss ),
+			esc_html__( 'OK, keep it on', 'simple-event-rsvp' ),
+			esc_url( self::page_url() ),
+			esc_html__( 'Open RSVP settings', 'simple-event-rsvp' )
+		);
+	}
+
+	public static function dismiss_notice(): void {
+		if ( ! current_user_can( Admin::settings_capability() ) ) {
+			wp_die( '', '', [ 'response' => 403 ] );
+		}
+		check_admin_referer( 'serv_dismiss_notice' );
+		delete_option( 'serv_notice_confirm' );
+		wp_safe_redirect( wp_get_referer() ?: admin_url() );
+		exit;
 	}
 
 	public static function page_url( array $extra = [] ): string {
@@ -185,6 +214,7 @@ final class Settings {
 		$settings['proxy']       = ! empty( $_POST['serv_proxy'] );
 		$settings['confirm']     = ! empty( $_POST['serv_confirm'] );
 		update_option( RateLimit::OPTION, $settings, false );
+		delete_option( 'serv_notice_confirm' );
 
 		$args = [ 'serv_saved' => 1 ];
 		$test = sanitize_key( $_POST['serv_test'] ?? '' );
