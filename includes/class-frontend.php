@@ -306,6 +306,12 @@ final class Frontend {
 		if ( $full ) {
 			return;
 		}
+		if ( self::manager_skips_confirmation() && self::confirmation_enabled() ) {
+			printf(
+				'<p class="serv-rsvp__msg serv-rsvp__msg--info">%s</p>',
+				esc_html__( 'You are logged in as an event manager, so registrations you send with this form skip the email confirmation and are added right away. To test the confirmation email, log out or use a private browser window.', 'simple-event-rsvp' )
+			);
+		}
 		?>
 		<form class="serv-rsvp__form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="serv_rsvp">
@@ -689,12 +695,22 @@ final class Frontend {
 
 	/** Is email confirmation (double opt-in) required for new registrations? */
 	public static function require_confirmation(): bool {
-		if ( current_user_can( Admin::capability() ) ) {
+		if ( self::manager_skips_confirmation() ) {
 			return false; // Event managers registering someone by hand.
 		}
+		return self::confirmation_enabled();
+	}
+
+	/** Is email confirmation switched on in the settings (ignoring who is logged in)? */
+	private static function confirmation_enabled(): bool {
 		$o  = get_option( RateLimit::OPTION, [] );
 		$on = ! is_array( $o ) || ! array_key_exists( 'confirm', $o ) || ! empty( $o['confirm'] );
 		return (bool) apply_filters( 'serv_require_confirmation', $on );
+	}
+
+	/** Logged-in event managers register people directly, without the confirmation email. */
+	private static function manager_skips_confirmation(): bool {
+		return current_user_can( Admin::capability() );
 	}
 
 	/** Pending (unconfirmed) registration by its key from the confirmation link. */

@@ -104,6 +104,7 @@ final class Settings {
 						<?php $confirm_opt = get_option( RateLimit::OPTION, [] ); ?>
 						<label><input type="checkbox" name="serv_confirm" value="1" <?php checked( ! is_array( $confirm_opt ) || ! array_key_exists( 'confirm', $confirm_opt ) || ! empty( $confirm_opt['confirm'] ) ); ?>> <?php esc_html_e( 'New registrations must be confirmed with a link sent by email (recommended)', 'simple-event-rsvp' ); ?></label>
 						<p class="description"><?php esc_html_e( 'Until the link is used, the registration takes no spot and does not appear in the attendee list. Unconfirmed registrations are deleted after 24 hours. This stops people from registering other people\'s addresses or filling an event with fake sign-ups.', 'simple-event-rsvp' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Logged-in event managers (for example administrators) are not asked to confirm: their registrations are added right away. Log out or use a private browser window to test the confirmation email.', 'simple-event-rsvp' ); ?></p>
 					</td>
 				</tr>
 				<tr>
