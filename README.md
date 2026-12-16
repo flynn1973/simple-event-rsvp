@@ -37,4 +37,5 @@ See [`readme.txt`](readme.txt) for usage, settings, filters and permissions.
 
 ## License
 
-GPL-2.0-or-later
+GPL-2.0-or-later. See [`LICENSE`](LICENSE) for the full text of the GNU General Public
+License, version 2.
