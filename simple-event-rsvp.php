@@ -71,11 +71,13 @@ register_activation_hook(
 );
 
 // Bundled translations (languages/simple-event-rsvp-{locale}.mo). Files in
-// wp-content/languages/plugins/ take precedence, so they can be overridden.
+// wp-content/languages/plugins/ (including WordPress.org language packs) take
+// precedence, so they can be overridden. Without this call the bundled German would
+// only be used once language packs exist on translate.wordpress.org.
 add_action(
 	'init',
 	static function (): void {
-		load_plugin_textdomain( 'simple-event-rsvp', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+		load_plugin_textdomain( 'simple-event-rsvp', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' ); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- loads the bundled translations, see above.
 	}
 );
 

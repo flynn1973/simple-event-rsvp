@@ -448,28 +448,26 @@ final class Mailer {
 		$accent = esc_attr( (string) apply_filters( 'serv_mail_accent_color', '#2271b1' ) );
 		$title  = esc_html( $title );
 
-		return <<<HTML
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{$title}</title>
-</head>
-<body style="margin:0;padding:0;background:#f3f4f6">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f3f4f6">
-<tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border-radius:8px;border-top:4px solid {$accent}">
-<tr><td style="padding:20px 28px 0;font:600 14px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#6b7280;text-transform:uppercase;letter-spacing:.05em">{$site}</td></tr>
-<tr><td style="padding:16px 28px 12px;font:15px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1f2937">
-{$content}
-</td></tr>
-</table>
-</td></tr>
-</table>
-</body>
-</html>
-HTML;
+		return '<!DOCTYPE html>' . "\n"
+			. '<html>' . "\n"
+			. '<head>' . "\n"
+			. '<meta charset="utf-8">' . "\n"
+			. '<meta name="viewport" content="width=device-width, initial-scale=1">' . "\n"
+			. '<title>' . $title . '</title>' . "\n"
+			. '</head>' . "\n"
+			. '<body style="margin:0;padding:0;background:#f3f4f6">' . "\n"
+			. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f3f4f6">' . "\n"
+			. '<tr><td align="center" style="padding:24px 12px">' . "\n"
+			. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border-radius:8px;border-top:4px solid ' . $accent . '">' . "\n"
+			. '<tr><td style="padding:20px 28px 0;font:600 14px/1.4 -apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;color:#6b7280;text-transform:uppercase;letter-spacing:.05em">' . $site . '</td></tr>' . "\n"
+			. '<tr><td style="padding:16px 28px 12px;font:15px/1.6 -apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;color:#1f2937">' . "\n"
+			. $content . "\n"
+			. '</td></tr>' . "\n"
+			. '</table>' . "\n"
+			. '</td></tr>' . "\n"
+			. '</table>' . "\n"
+			. '</body>' . "\n"
+			. '</html>';
 	}
 
 	/**

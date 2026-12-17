@@ -5,6 +5,11 @@ namespace SimpleEventRSVP;
 
 defined( 'ABSPATH' ) || exit;
 
+// Attendees live in a custom table, which has no WordPress API, so direct queries are
+// needed. They are not cached on purpose: seat counts and the waitlist must be current
+// (they are read under the event lock while registering).
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
 /**
  * Storage for attendees in a custom table.
  */
@@ -45,7 +50,7 @@ final class DB {
 		);
 
 		// DB 2: waitlist order is by the time someone joined the waitlist (queued_at).
-		$wpdb->query( "UPDATE {$table} SET queued_at = created_at WHERE queued_at IS NULL" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET queued_at = created_at WHERE queued_at IS NULL', $table ) );
 
 		update_option( 'serv_db_version', DB_VERSION );
 	}
@@ -211,7 +216,7 @@ final class DB {
 			$params[] = $pos;
 			$params[] = (int) $before['id'];
 		}
-		return (int) $wpdb->get_var( $wpdb->prepare( $sql, ...$params ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		return (int) $wpdb->get_var( $wpdb->prepare( $sql, ...$params ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $sql is the fixed query above with placeholders only.
 	}
 
 	/**
@@ -353,7 +358,7 @@ final class DB {
 
 		// $sql_w only joins the fixed conditions above (values go to prepare() as $params);
 		// $order is the literal ASC or DESC. PHPCS cannot see that through the variables.
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE {$sql_w}", ...array_merge( [ $t ], $params ) ) );
 		$rows  = $wpdb->get_results(
 			$wpdb->prepare( "SELECT * FROM %i WHERE {$sql_w} ORDER BY %i {$order}, id ASC LIMIT %d OFFSET %d", ...array_merge( [ $t ], $params, [ $orderby, $per, $offset ] ) ),

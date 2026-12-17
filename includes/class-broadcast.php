@@ -92,7 +92,7 @@ final class Broadcast {
 				return;
 			}
 			if ( function_exists( 'set_time_limit' ) ) {
-				@set_time_limit( self::RUN_SECONDS + 30 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+				@set_time_limit( self::RUN_SECONDS + 30 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, Squiz.PHP.DiscouragedFunctions.Discouraged -- background batch that sends emails for up to RUN_SECONDS; some hosts disable the function.
 			}
 			$start = time();
 			while ( $j['remaining'] && time() - $start < self::RUN_SECONDS ) {

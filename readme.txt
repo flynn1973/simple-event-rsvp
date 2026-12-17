@@ -123,7 +123,9 @@ Deleting the plugin removes the attendee table and all settings. To keep them, d
 
 = 1.8.4 =
 * Prepared for the WordPress.org plugin directory: readme in the directory format
-  (description, installation, FAQ, privacy), plugin and author links. No code changes.
+  (description, installation, FAQ, privacy), plugin and author links.
+* Changed: code adjusted to pass the WordPress.org Plugin Check (no heredoc in the email
+  layout, one more prepared query). Emails look exactly the same.
 * Development: the WordPress.org Plugin Check runs in CI on the plugin as it ships.
 
 = 1.8.3 =
@@ -223,7 +225,7 @@ Deleting the plugin removes the attendee table and all settings. To keep them, d
 == Upgrade Notice ==
 
 = 1.8.4 =
-Readme and plugin information for the WordPress.org directory. No code or database changes.
+Readme and plugin information for the WordPress.org directory. No database changes.
 
 = 1.8.3 =
 Formatted email templates and your own sender name and address. No database changes; templates saved earlier keep working.
