@@ -6,7 +6,7 @@ namespace SimpleEventRSVP;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Events → RSVP Attendees screen, CSV export and the events list column.
+ * RSVP → Attendees screen, CSV export and the events list column.
  */
 final class Admin {
 
@@ -36,18 +36,16 @@ final class Admin {
 	}
 
 	public static function page_url( int $event_id = 0, array $extra = [] ): string {
-		$args = [
-			'post_type' => EventSettings::POST_TYPE,
-			'page'      => self::SLUG,
-		];
+		$args = [ 'page' => self::SLUG ];
 		if ( $event_id ) {
 			$args['event'] = $event_id;
 		}
-		return add_query_arg( $args + $extra, admin_url( 'edit.php' ) );
+		return add_query_arg( $args + $extra, admin_url( 'admin.php' ) );
 	}
 
 	public function boot(): void {
 		add_action( 'admin_menu', [ $this, 'menu' ] );
+		add_action( 'admin_init', [ self::class, 'redirect_old_urls' ] );
 		add_action( 'admin_post_serv_export', [ $this, 'export' ] );
 		add_action( 'admin_post_serv_broadcast', [ $this, 'broadcast' ] );
 		add_filter( 'manage_' . EventSettings::POST_TYPE . '_posts_columns', [ $this, 'add_column' ] );
@@ -55,10 +53,20 @@ final class Admin {
 	}
 
 	public function menu(): void {
-		$hook = add_submenu_page(
-			'edit.php?post_type=' . EventSettings::POST_TYPE,
+		$hook = add_menu_page(
 			__( 'RSVP Attendees', 'simple-event-rsvp' ),
+			__( 'RSVP', 'simple-event-rsvp' ),
+			self::capability(),
+			self::SLUG,
+			[ $this, 'render_page' ],
+			'dashicons-groups',
+			7
+		);
+		// Same slug as the parent: renames the first submenu item from "RSVP" to "Attendees".
+		add_submenu_page(
+			self::SLUG,
 			__( 'RSVP Attendees', 'simple-event-rsvp' ),
+			__( 'Attendees', 'simple-event-rsvp' ),
 			self::capability(),
 			self::SLUG,
 			[ $this, 'render_page' ]
@@ -66,6 +74,24 @@ final class Admin {
 		if ( $hook ) {
 			add_action( 'load-' . $hook, [ $this, 'load_page' ] );
 		}
+	}
+
+	/**
+	 * Up to 1.8.4 the plugin's pages were under the Events menu
+	 * (edit.php?post_type=tribe_events&page=…). Send old bookmarks to the new place.
+	 */
+	public static function redirect_old_urls(): void {
+		global $pagenow;
+		// phpcs:disable WordPress.Security.NonceVerification
+		$page = isset( $_GET['page'] ) ? sanitize_key( $_GET['page'] ) : '';
+		if ( 'edit.php' !== $pagenow || ! in_array( $page, [ self::SLUG, Settings::SLUG ], true ) ) {
+			return;
+		}
+		$args = map_deep( wp_unslash( $_GET ), 'sanitize_text_field' );
+		// phpcs:enable
+		unset( $args['post_type'] );
+		wp_safe_redirect( add_query_arg( urlencode_deep( $args ), admin_url( 'admin.php' ) ) );
+		exit;
 	}
 
 	public function load_page(): void {
@@ -227,7 +253,6 @@ final class Admin {
 			$this->render_broadcast_notice();
 			?>
 			<form method="get" style="margin:1em 0">
-				<input type="hidden" name="post_type" value="<?php echo esc_attr( EventSettings::POST_TYPE ); ?>">
 				<input type="hidden" name="page" value="<?php echo esc_attr( self::SLUG ); ?>">
 				<label for="serv-event-select"><strong><?php esc_html_e( 'Event:', 'simple-event-rsvp' ); ?></strong></label>
 				<select id="serv-event-select" name="event" onchange="this.form.submit()">
@@ -273,7 +298,6 @@ final class Admin {
 			$this->table->views();
 			?>
 			<form method="get">
-				<input type="hidden" name="post_type" value="<?php echo esc_attr( EventSettings::POST_TYPE ); ?>">
 				<input type="hidden" name="page" value="<?php echo esc_attr( self::SLUG ); ?>">
 				<input type="hidden" name="event" value="<?php echo esc_attr( (string) $event_id ); ?>">
 				<?php if ( ! empty( $_GET['status'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>

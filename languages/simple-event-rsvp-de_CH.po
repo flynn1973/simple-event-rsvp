@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Simple Event RSVP 1.8.4\n"
+"Project-Id-Version: Simple Event RSVP 1.8.5\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-17 08:55+0100\n"
 "PO-Revision-Date: 2026-12-16 17:00+0100\n"
@@ -1306,3 +1306,27 @@ msgstr "Zwischenüberschrift"
 #: includes/class-settings.php:250
 msgid "You are not allowed to change these settings."
 msgstr "Sie dürfen diese Einstellungen nicht ändern."
+
+msgid "Privacy settings"
+msgstr "Datenschutz-Einstellungen"
+
+msgid "Privacy policy guide (suggested text for this plugin)"
+msgstr "Leitfaden zur Datenschutzerklärung (Textvorschlag für dieses Plugin)"
+
+msgid "Export personal data"
+msgstr "Personenbezogene Daten exportieren"
+
+msgid "Erase personal data"
+msgstr "Personenbezogene Daten löschen"
+
+msgid "Privacy"
+msgstr "Datenschutz"
+
+msgid "Registrations are included in the WordPress personal data export and erasure tools."
+msgstr "Anmeldungen sind in den WordPress-Werkzeugen zum Exportieren und Löschen personenbezogener Daten enthalten."
+
+msgid "Attendees"
+msgstr "Teilnehmer"
+
+msgid "Settings"
+msgstr "Einstellungen"

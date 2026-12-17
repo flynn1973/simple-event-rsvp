@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Simple Event RSVP 1.8.4\n"
+"Project-Id-Version: Simple Event RSVP 1.8.5\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-17 08:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -1116,4 +1116,28 @@ msgstr ""
 
 #: includes/class-settings.php:250
 msgid "You are not allowed to change these settings."
+msgstr ""
+
+msgid "Privacy settings"
+msgstr ""
+
+msgid "Privacy policy guide (suggested text for this plugin)"
+msgstr ""
+
+msgid "Export personal data"
+msgstr ""
+
+msgid "Erase personal data"
+msgstr ""
+
+msgid "Privacy"
+msgstr ""
+
+msgid "Registrations are included in the WordPress personal data export and erasure tools."
+msgstr ""
+
+msgid "Attendees"
+msgstr ""
+
+msgid "Settings"
 msgstr ""

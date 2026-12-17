@@ -6,7 +6,7 @@ namespace SimpleEventRSVP;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Events → RSVP Settings: editable email templates.
+ * RSVP → Settings: editable email templates.
  */
 final class Settings {
 
@@ -47,20 +47,14 @@ final class Settings {
 	}
 
 	public static function page_url( array $extra = [] ): string {
-		return add_query_arg(
-			[
-				'post_type' => EventSettings::POST_TYPE,
-				'page'      => self::SLUG,
-			] + $extra,
-			admin_url( 'edit.php' )
-		);
+		return add_query_arg( [ 'page' => self::SLUG ] + $extra, admin_url( 'admin.php' ) );
 	}
 
 	public static function menu(): void {
 		add_submenu_page(
-			'edit.php?post_type=' . EventSettings::POST_TYPE,
+			Admin::SLUG,
 			__( 'RSVP Settings', 'simple-event-rsvp' ),
-			__( 'RSVP Settings', 'simple-event-rsvp' ),
+			__( 'Settings', 'simple-event-rsvp' ),
 			Admin::settings_capability(),
 			self::SLUG,
 			[ self::class, 'render' ]
@@ -213,7 +207,35 @@ final class Settings {
 				<?php endforeach; ?>
 				<?php submit_button( __( 'Save settings', 'simple-event-rsvp' ) ); ?>
 			</form>
+			<?php self::privacy_links(); ?>
 		</div>
+		<?php
+	}
+
+	/**
+	 * Links to the WordPress privacy tools that the plugin hooks into.
+	 * Each link is shown only to users who may open that screen.
+	 */
+	private static function privacy_links(): void {
+		$links = [
+			[ 'manage_privacy_options', 'options-privacy.php', __( 'Privacy settings', 'simple-event-rsvp' ) ],
+			[ 'manage_privacy_options', 'options-privacy.php?tab=policyguide', __( 'Privacy policy guide (suggested text for this plugin)', 'simple-event-rsvp' ) ],
+			[ 'export_others_personal_data', 'export-personal-data.php', __( 'Export personal data', 'simple-event-rsvp' ) ],
+			[ 'erase_others_personal_data', 'erase-personal-data.php', __( 'Erase personal data', 'simple-event-rsvp' ) ],
+		];
+		$links = array_filter( $links, static fn( array $l ): bool => current_user_can( $l[0] ) );
+		if ( ! $links ) {
+			return;
+		}
+		?>
+		<hr>
+		<h2><?php esc_html_e( 'Privacy', 'simple-event-rsvp' ); ?></h2>
+		<p class="description"><?php esc_html_e( 'Registrations are included in the WordPress personal data export and erasure tools.', 'simple-event-rsvp' ); ?></p>
+		<ul>
+			<?php foreach ( $links as $l ) : ?>
+				<li><a href="<?php echo esc_url( admin_url( $l[1] ) ); ?>"><?php echo esc_html( $l[2] ); ?></a></li>
+			<?php endforeach; ?>
+		</ul>
 		<?php
 	}
 

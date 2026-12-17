@@ -3,7 +3,7 @@
  * Plugin Name:       Simple Event RSVP
  * Plugin URI:        https://github.com/flynn1973/simple-event-rsvp
  * Description:       RSVPs for The Events Calendar: capacity, waitlist, extra attendee fields, email confirmation, attendee list and CSV export.
- * Version:           1.8.4
+ * Version:           1.8.5
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  the-events-calendar
@@ -21,7 +21,7 @@ namespace SimpleEventRSVP;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION    = '1.8.4';
+const VERSION    = '1.8.5';
 const DB_VERSION = '2';
 const FILE       = __FILE__;
 

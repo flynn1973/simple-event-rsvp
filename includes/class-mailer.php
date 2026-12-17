@@ -6,7 +6,7 @@ namespace SimpleEventRSVP;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Emails built from editable templates (Events → RSVP Settings). Templates are written
+ * Emails built from editable templates (RSVP → Settings). Templates are written
  * in the WordPress editor and stored like post content: paragraphs as blank lines, with
  * inline HTML for bold, italic, colors and links. They are sent as HTML with a plain-text
  * version as the alternative part.
