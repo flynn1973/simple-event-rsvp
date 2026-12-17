@@ -1,12 +1,14 @@
 <?php
 /**
  * Plugin Name:       Simple Event RSVP
- * Description:       RSVPs for The Events Calendar: capacity limits, waitlist, custom attendee fields, attendee admin and CSV export.
- * Version:           1.8.3
+ * Plugin URI:        https://github.com/flynn1973/simple-event-rsvp
+ * Description:       RSVPs for The Events Calendar: capacity, waitlist, extra attendee fields, email confirmation, attendee list and CSV export.
+ * Version:           1.8.4
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  the-events-calendar
- * Author:            In-house
+ * Author:            flynn1973
+ * Author URI:        https://github.com/flynn1973
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       simple-event-rsvp
@@ -19,7 +21,7 @@ namespace SimpleEventRSVP;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION    = '1.8.3';
+const VERSION    = '1.8.4';
 const DB_VERSION = '2';
 const FILE       = __FILE__;
 

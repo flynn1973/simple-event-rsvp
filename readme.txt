@@ -1,137 +1,130 @@
 === Simple Event RSVP ===
+Contributors: flynn1973
+Tags: rsvp, events, registration, waitlist, the events calendar
 Requires at least: 6.5
+Tested up to: 7.2
 Requires PHP: 8.1
-Requires Plugins: the-events-calendar
-Stable tag: 1.8.3
+Stable tag: 1.8.4
 License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-RSVPs for The Events Calendar: capacity, waitlist, custom attendee fields, cancellation links, attendee admin and CSV export.
+RSVPs for The Events Calendar: capacity, waitlist, extra attendee fields, email confirmation, cancel links, attendee list and CSV export.
 
-== Usage ==
+== Description ==
 
-1. Activate the plugin (The Events Calendar 6.0.2 or newer must be active).
-2. Edit an event, open the "RSVP" box and tick "Enable RSVP for this event".
-3. Set capacity (0 = unlimited), waitlist, people per RSVP, an optional RSVP window,
-   extra fields and an optional organizer notification address.
-4. The RSVP form appears automatically on the single event page. To place it
-   yourself, add the shortcode [event_rsvp] (or [event_rsvp id="123"]) and disable
-   auto insertion with: add_filter( 'serv_auto_insert', '__return_false' );
+Simple Event RSVP adds a registration form to the events of [The Events Calendar](https://wordpress.org/plugins/the-events-calendar/). It is for free events and events paid on site: no tickets, no checkout, no account needed for attendees.
 
-Attendees: Events → RSVP Attendees (filter, search, bulk change status, delete, Export CSV).
+= Features =
 
-== Emailing attendees ==
+* Capacity per event, with an optional waitlist. When someone cancels, people move up from the waitlist automatically, strictly first come, first served, and get an email.
+* Several people per registration (you set the maximum).
+* Extra attendee fields per event: text, long text, checkbox, dropdown, and info lines.
+* Email confirmation (double opt-in): a registration only counts once the attendee clicks the link in the confirmation email.
+* Every confirmation email contains a personal link to cancel the registration.
+* Optional registration window, closing hours before the event, and a price per person shown on the event page.
+* Attendee list in the dashboard: filter, search, change status, delete, export as CSV.
+* "Email attendees": send a message to everyone going, waiting or cancelled, for example when an event is cancelled. Sent in the background, so large lists don't time out.
+* Notification to the event's organizer on every new, changed or cancelled registration.
+* Editable email templates with formatting (bold, italic, colors, links), and your own sender name and address.
+* Spam protection: honeypot, form token, one registration per address and event, limit per IP address.
+* Works with page caching plugins and CDNs.
+* Privacy: integrates with the WordPress personal data export and erasure tools and adds text to the privacy policy guide.
+* English and German (Germany, Austria, Switzerland).
 
-At the bottom of Events → RSVP Attendees, "Email attendees" sends a message to the
-selected groups (Going / Waitlist / Cancelled). Each attendee gets an individual email.
-Messages are sent in the background (Action Scheduler if installed, otherwise WP-Cron),
-so large lists don't time out; "Sent messages" shows the progress. If WP-Cron is
-disabled (DISABLE_WP_CRON), make sure a real cron job calls wp-cron.php.
-The message uses the same editor as the email templates (bold, colors, links, …).
-Placeholders: {name} {event} {date} {people} {status} {event_link} {cancel_link}
-"Send test to me" sends a sample to your own address first. Tick "Also close RSVPs"
-when the event is cancelled. Sent messages are logged per event (date, subject, groups,
-count, sender).
+= Requirements =
 
-== Email confirmation ==
+[The Events Calendar](https://wordpress.org/plugins/the-events-calendar/) 6.0.2 or newer must be installed and active.
 
-By default a new registration only counts after the person clicks the link in a
-"Please confirm your registration" email and then "Confirm registration" on the event
-page. Until then it takes no spot and is not listed; it is discarded after 24 hours.
-The form always shows the same "check your inbox" message, so it does not reveal who is
-registered. Turn this off under Events → RSVP Settings, or with the
-serv_require_confirmation filter. Users who can manage events skip the confirmation.
+= Email templates =
 
-== Permissions ==
+Events → RSVP Settings: edit the subject and text of every automatic email (confirm your address, registration confirmed, waitlist, moved up, cancelled, already registered, organizer notification). The text is edited in the WordPress editor: bold, italic, underline, colors, headings, lists, quotes, alignment and links. Placeholders such as {name}, {event}, {date}, {people}, {price}, {details} and {cancel_link} are filled in for each attendee; to link to a placeholder, enter it as the link address, for example {cancel_link}. Images, tables and scripts are removed; bare web addresses become links. "Reset to the default text" restores the built-in text, which follows the site language. "Save and send test to me" sends a sample to your own address.
 
-Events → RSVP Settings needs manage_options (filter: serv_settings_capability).
-An event's attendee list, export and "Email attendees" need edit_tribe_events
-(filter: serv_capability) plus permission to edit that event.
+Emails are sent as HTML in a simple card layout with the site name, with a plain-text version for mail apps that don't show HTML. Under Sender you can set the sender name and email address of all RSVP emails (other WordPress emails are not changed).
 
-== Attendee emails ==
+= Emailing attendees =
 
-Registration is a plain sign-up (no "can't go" option). Every confirmation email contains:
-* a "Cancel your registration" link. It opens a confirmation box on the event page;
-  the attendee clicks "Yes, cancel my registration" to confirm. (A second click is
-  deliberate: mail security scanners open links automatically.)
+At the bottom of Events → RSVP Attendees, "Email attendees" sends a message to the selected groups (Going / Waitlist / Cancelled). Each attendee gets their own email; addresses are never shown to other attendees. Messages are sent in the background (Action Scheduler if installed, otherwise WP-Cron), and "Sent messages" shows the progress. Tick "Also close RSVPs" when the event is cancelled.
 
-Cancelling marks the registration as "Cancelled" (it stays visible in the admin list),
-frees the spots and moves waitlisted people up automatically; they get an email.
-Someone who cancelled can register again with the same email address.
+= Email confirmation =
 
-== Email templates ==
+By default a new registration only counts after the person clicks the link in a "Please confirm your registration" email and then "Confirm registration" on the event page. Until then it takes no spot and is not listed; it is discarded after 24 hours. The form always shows the same "check your inbox" message, so it does not reveal who is registered. Users who can manage events skip the confirmation. Turn this off under Events → RSVP Settings.
 
-Events → RSVP Settings: edit subject and text of every automatic email (confirmation,
-waitlist, moved up, cancelled, already registered, organizer notification), with
-placeholders such as {name}, {event}, {date}, {people}, {details},
-{cancel_link}. The text is edited in the WordPress editor:
-bold, italic, underline, colors, headings, lists, quotes, alignment and links. To link
-to a placeholder, enter it as the link address (e.g. {cancel_link}). Images, tables and
-scripts are removed; bare URLs become links. Templates saved with earlier versions
-(plain text) keep working unchanged. "Reset to the default text" restores the built-in text, which follows
-the site language. "Save and send test to me" sends a sample to your own address.
+= Cancelling =
 
-Sender: under Events → RSVP Settings → Sender you can set the sender name and email
-address of all RSVP emails (only these; other WordPress emails are not changed). Empty
-fields keep the WordPress default. Use an address on your own domain, or the emails may
-land in spam. SMTP plugins that force their own sender still win.
+Registration is a plain sign-up. The cancel link in every confirmation email opens a confirmation box on the event page; the attendee clicks "Yes, cancel my registration" to confirm. (The second click is deliberate: mail security scanners open links automatically.) Cancelling marks the registration as "Cancelled" (it stays visible in the attendee list), frees the spots and moves waitlisted people up. Someone who cancelled can register again with the same email address.
 
-== Hooks ==
-
-* serv_auto_insert (bool)       – auto-append form to single event pages
-* serv_capability (string)      – capability for the admin screen, default edit_tribe_events
-* serv_csv_delimiter (string)   – default ','; use ';' for German-locale Excel
-* serv_mail (array)             – filter to, subject, body (HTML), text (plain-text
-                                  version), headers of every email
-* serv_html_mail (bool)         – default true; false sends plain-text emails as before
-* serv_mail_accent_color (string) – color of the top bar and links, default #2271b1
-
-== Notes ==
-
-* Page caching: supported, no configuration needed (see below).
-* Emails go through wp_mail(); use an SMTP plugin for reliable delivery.
-* GDPR: integrates with Tools → Export/Erase Personal Data and adds privacy policy text.
-* Uninstall (deleting the plugin) removes the attendee table and settings, unless
-  SERV_KEEP_DATA is defined as true in wp-config.php.
-
-== Languages ==
-
-English (default) and German are included: languages/ has de_DE, de_AT and de_CH
-(Swiss spelling: ss instead of ß). The German uses the formal "Sie".
-The plugin follows the site language (Settings → General → Site Language). Admin
-screens follow each user's own profile language; emails to attendees and organizers
-are always sent in the site language.
-To change wording or add a language, open languages/simple-event-rsvp.pot in Poedit
-or use the Loco Translate plugin. Files placed in wp-content/languages/plugins/
-override the bundled ones and survive plugin updates.
-With a German site language the CSV export uses ";" so Excel opens it directly.
-
-== Page caching ==
-
-Works with WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache,
-Cache Enabler and similar, and with CDNs:
-* Event pages can stay cached. A small script (assets/rsvp.js) loads the current form
-  from GET /wp-json/serv/v1/form/{event_id}: live spot count, open/full state and a
-  fresh form token. The REST response is sent with no-store headers.
-* If the visitor has already started typing, only the token is refreshed.
-* Personal pages (links from attendee emails, the page after submitting) are never
-  cached: DONOTCACHEPAGE, LiteSpeed no-cache and no-store headers are sent.
-* Without JavaScript the cached form still works while its token is valid (12–24 h).
-* If WP Rocket "Delay JavaScript execution" is on, the refresh runs at the first
-  interaction; you can add "simple-event-rsvp/assets/rsvp.js" to its exclusions.
-* Disable the live refresh with: add_filter( 'serv_live_refresh', '__return_false' );
-
-== Spam protection ==
+= Spam protection =
 
 * Hidden honeypot field and a time-limited form token.
 * One registration per email address per event.
-* Limit per IP address (Events → RSVP Settings → Spam protection): default 5 attempts
-  in 10 minutes; 0 turns it off. IPv6 is counted per /64 network. Users who can manage
-  events are never limited. Only a hash of the address is kept, for the time window.
-* Behind Cloudflare, a load balancer or reverse proxy, tick "Reverse proxy / CDN" —
-  otherwise all visitors share the proxy's address and hit the limit together. The
-  settings page shows which address is detected for you.
+* Limit per IP address (Events → RSVP Settings → Spam protection): by default 5 attempts in 10 minutes; 0 turns it off. IPv6 is counted per /64 network. Users who can manage events are never limited. Only a hash of the address is kept, and only for the time window.
+
+= Privacy =
+
+The plugin stores what attendees enter in the form (name, email address, number of people, answers to extra fields) in its own database table, together with the registration status and dates. Registrations that are not confirmed yet are kept for at most 24 hours. It is used only to manage the registration and to send the emails described above. The plugin sends no data to external services. Registrations can be exported and erased with Tools → Export Personal Data and Tools → Erase Personal Data; a suggested text for your privacy policy is added to Settings → Privacy.
+
+= Languages =
+
+English (default) and German are included (de_DE, de_AT and de_CH, formal "Sie"). The plugin follows the site language; admin screens follow each user's profile language, and emails to attendees and organizers are always sent in the site language. With a German site language the CSV export uses ";" so Excel opens it directly.
+
+= For developers =
+
+* `[event_rsvp]` or `[event_rsvp id="123"]` shortcode to place the form yourself.
+* `serv_auto_insert` (bool): add the form to single event pages automatically, default true.
+* `serv_capability` (string): capability for the attendee screen, default edit_tribe_events.
+* `serv_settings_capability` (string): capability for RSVP Settings, default manage_options.
+* `serv_csv_delimiter` (string): default ","; ";" with a German site language.
+* `serv_mail` (array): to, subject, body (HTML), text (plain-text version) and headers of every email.
+* `serv_html_mail` (bool): default true; false sends plain-text emails.
+* `serv_mail_accent_color` (string): color of the top bar and links, default #2271b1.
+* `serv_show_price` (bool), `serv_live_refresh` (bool), `serv_require_confirmation` (bool), `serv_clean_url` (bool), `serv_lock_method` (string), `serv_admin_events_limit` (int).
+
+Development happens on [GitHub](https://github.com/flynn1973/simple-event-rsvp).
+
+== Installation ==
+
+1. Install and activate The Events Calendar (6.0.2 or newer).
+2. Install Simple Event RSVP from Plugins → Add New, or upload the zip under Plugins → Add New → Upload Plugin, and activate it.
+3. Edit an event, open the "RSVP" box and tick "Enable RSVP for this event".
+4. Set the capacity (0 = unlimited), waitlist, people per registration, an optional registration window, extra fields and an optional organizer notification address.
+5. The form appears on the event page. Registrations are listed under Events → RSVP Attendees; settings and email templates are under Events → RSVP Settings.
+
+== Frequently Asked Questions ==
+
+= Does it work with page caching? =
+
+Yes, no configuration needed. Works with WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache, Cache Enabler and similar, and with CDNs. Event pages can stay cached: a small script loads the current form (live spot count, open/full state, fresh form token) from the site's REST API, which is never cached. Personal pages (links from attendee emails) are never cached. Without JavaScript the cached form still works while its token is valid (12–24 hours). If WP Rocket's "Delay JavaScript execution" is on, the refresh runs at the first interaction; you can add simple-event-rsvp/assets/rsvp.js to its exclusions.
+
+= Emails don't arrive or land in spam =
+
+Emails are sent with the standard WordPress mail function. For reliable delivery use an SMTP plugin, and set a sender address on your own domain under Events → RSVP Settings → Sender. SMTP plugins that force their own sender always win.
+
+= My site is behind Cloudflare or a reverse proxy =
+
+Tick "Reverse proxy / CDN" under Events → RSVP Settings → Spam protection; otherwise all visitors share the proxy's address and hit the limit per IP address together. The settings page shows which address is detected for you. Only turn it on if it is true: otherwise visitors could fake their address.
+
+= Who can see the attendee list? =
+
+An event's attendee list, CSV export and "Email attendees" need the edit_tribe_events capability plus permission to edit that event. RSVP Settings need manage_options. Both can be changed with filters (see For developers).
+
+= Can I put the form somewhere else on the page? =
+
+Use the shortcode `[event_rsvp]` (or `[event_rsvp id="123"]`) and turn off the automatic form with `add_filter( 'serv_auto_insert', '__return_false' );`.
+
+= Does it need WP-Cron? =
+
+"Email attendees" messages are sent in the background with Action Scheduler (if installed) or WP-Cron. If WP-Cron is disabled (DISABLE_WP_CRON), make sure a real cron job calls wp-cron.php.
+
+= What happens to the data when I delete the plugin? =
+
+Deleting the plugin removes the attendee table and all settings. To keep them, define SERV_KEEP_DATA as true in wp-config.php before deleting.
 
 == Changelog ==
+
+= 1.8.4 =
+* Prepared for the WordPress.org plugin directory: readme in the directory format
+  (description, installation, FAQ, privacy), plugin and author links. No code changes.
+* Development: the WordPress.org Plugin Check runs in CI on the plugin as it ships.
 
 = 1.8.3 =
 * New: formatted emails. The email templates and "Email attendees" are edited in the
@@ -226,3 +219,11 @@ Cache Enabler and similar, and with CDNs:
   attendees" need permission to edit that particular event.
 * Privacy: personal pages send no referrer and remove the personal link from the
   address bar after loading (filter: serv_clean_url).
+
+== Upgrade Notice ==
+
+= 1.8.4 =
+Readme and plugin information for the WordPress.org directory. No code or database changes.
+
+= 1.8.3 =
+Formatted email templates and your own sender name and address. No database changes; templates saved earlier keep working.

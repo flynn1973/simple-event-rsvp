@@ -1,0 +1,29 @@
+name: Plugin Check
+
+# Runs the WordPress.org Plugin Check (the tool the plugin review team uses) on the
+# plugin exactly as it ships: git archive, like the release zip, without tests or CI files.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plugin-check:
+    name: WordPress.org Plugin Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the plugin as it ships
+        run: |
+          mkdir -p build
+          git archive --format=tar --prefix=simple-event-rsvp/ HEAD | tar -x -C build
+
+      - uses: WordPress/plugin-check-action@v1
+        with:
+          build-dir: ./build/simple-event-rsvp
