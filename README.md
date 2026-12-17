@@ -14,7 +14,7 @@ A WordPress plugin that adds RSVPs to [The Events Calendar](https://wordpress.or
 - Optional RSVP window (opens/closes) and custom attendee fields
 - Email confirmation (double opt-in) before a registration counts
 - Personal link for attendees to cancel their registration
-- Editable email templates; optional organizer notifications
+- Editable email templates with formatting (bold, italic, colors, links) and sender name/address; optional organizer notifications
 - Admin attendee list with search, bulk status changes and CSV export
 - "Email attendees" messages, sent in the background (Action Scheduler or WP-Cron)
 - Per-IP rate limiting, honeypot, page-cache friendly live form refresh

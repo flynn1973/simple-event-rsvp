@@ -76,6 +76,9 @@ final class Settings {
 			if ( isset( $_GET['serv_saved'] ) ) {
 				echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', 'simple-event-rsvp' ) . '</p></div>';
 			}
+			if ( isset( $_GET['serv_bad_from'] ) ) {
+				echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'The sender email address is not valid and was not saved.', 'simple-event-rsvp' ) . '</p></div>';
+			}
 			if ( isset( $_GET['serv_test'] ) ) {
 				$ok = '1' === $_GET['serv_test'];
 				printf(
@@ -140,6 +143,25 @@ final class Settings {
 				</tr>
 			</table>
 
+			<h2><?php esc_html_e( 'Sender', 'simple-event-rsvp' ); ?></h2>
+			<?php $sender = Mailer::sender(); ?>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="serv_from_name"><?php esc_html_e( 'Sender name', 'simple-event-rsvp' ); ?></label></th>
+					<td>
+						<input type="text" id="serv_from_name" name="serv_from_name" maxlength="100" class="regular-text" value="<?php echo esc_attr( $sender['name'] ); ?>">
+						<p class="description"><?php esc_html_e( 'The name attendees and organizers see as the sender of RSVP emails. Leave empty to use the WordPress default (or the one set by your SMTP plugin).', 'simple-event-rsvp' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="serv_from_email"><?php esc_html_e( 'Sender email address', 'simple-event-rsvp' ); ?></label></th>
+					<td>
+						<input type="email" id="serv_from_email" name="serv_from_email" maxlength="190" class="regular-text" value="<?php echo esc_attr( $sender['email'] ); ?>">
+						<p class="description"><?php esc_html_e( 'Leave empty to use the WordPress default (or the one set by your SMTP plugin). Use an address on your own domain that your mail server may send for; otherwise the emails may end up in spam. Some SMTP plugins replace the sender of every email.', 'simple-event-rsvp' ); ?></p>
+					</td>
+				</tr>
+			</table>
+
 			<h2><?php esc_html_e( 'Price', 'simple-event-rsvp' ); ?></h2>
 			<table class="form-table" role="presentation">
 				<tr>
@@ -153,6 +175,7 @@ final class Settings {
 
 			<h2><?php esc_html_e( 'Email templates', 'simple-event-rsvp' ); ?></h2>
 			<p><?php esc_html_e( 'These emails are sent automatically. Leave the default text, or change it to suit your events. Default texts are written in the site language; once you change a text, your version is used.', 'simple-event-rsvp' ); ?></p>
+			<p><?php esc_html_e( 'Use the toolbar for bold, italic, colors, lists and links. To link to a placeholder, select the text, click the link button and enter the placeholder as the address, for example {cancel_link}.', 'simple-event-rsvp' ); ?></p>
 
 			<details style="margin:1em 0 2em">
 				<summary style="cursor:pointer"><strong><?php esc_html_e( 'Available placeholders', 'simple-event-rsvp' ); ?></strong></summary>
@@ -179,10 +202,8 @@ final class Settings {
 							<label for="serv-subject-<?php echo esc_attr( $key ); ?>"><strong><?php esc_html_e( 'Subject', 'simple-event-rsvp' ); ?></strong></label><br>
 							<input type="text" class="large-text" id="serv-subject-<?php echo esc_attr( $key ); ?>" name="serv_tpl[<?php echo esc_attr( $key ); ?>][subject]" value="<?php echo esc_attr( $t['subject'] ); ?>">
 						</p>
-						<p>
-							<label for="serv-body-<?php echo esc_attr( $key ); ?>"><strong><?php esc_html_e( 'Message', 'simple-event-rsvp' ); ?></strong></label><br>
-							<textarea class="large-text code" rows="14" id="serv-body-<?php echo esc_attr( $key ); ?>" name="serv_tpl[<?php echo esc_attr( $key ); ?>][body]"><?php echo esc_textarea( $t['body'] ); ?></textarea>
-						</p>
+						<p><label for="serv_body_<?php echo esc_attr( $key ); ?>"><strong><?php esc_html_e( 'Message', 'simple-event-rsvp' ); ?></strong></label></p>
+						<?php self::editor( $t['body'], 'serv_body_' . $key, 'serv_tpl[' . $key . '][body]' ); ?>
 						<p>
 							<label><input type="checkbox" name="serv_reset[]" value="<?php echo esc_attr( $key ); ?>"> <?php esc_html_e( 'Reset to the default text', 'simple-event-rsvp' ); ?></label>
 							&nbsp;&nbsp;
@@ -194,6 +215,34 @@ final class Settings {
 			</form>
 		</div>
 		<?php
+	}
+
+	/**
+	 * The WordPress editor, set up for emails: formatting, colors, lists and links,
+	 * no media (images in emails are often blocked or marked as spam).
+	 */
+	public static function editor( string $content, string $id, string $name, int $rows = 14 ): void {
+		wp_editor(
+			$content,
+			$id,
+			[
+				'textarea_name' => $name,
+				'textarea_rows' => $rows,
+				'media_buttons' => false,
+				'tinymce'       => [
+					'toolbar1'      => 'formatselect,bold,italic,underline,strikethrough,forecolor,bullist,numlist,blockquote,alignleft,aligncenter,alignright,link,unlink,hr,removeformat,undo,redo',
+					'toolbar2'      => '',
+					'block_formats' => __( 'Paragraph', 'simple-event-rsvp' ) . '=p;' . __( 'Heading', 'simple-event-rsvp' ) . '=h2;' . __( 'Subheading', 'simple-event-rsvp' ) . '=h3',
+				],
+				'quicktags'     => [ 'buttons' => 'strong,em,link,ul,ol,li,close' ],
+			]
+		);
+	}
+
+	/** Same text, ignoring differences the editor makes (spacing, line breaks, entities). */
+	private static function same_text( string $a, string $b ): bool {
+		$norm = static fn( string $s ): string => trim( (string) preg_replace( '/[\s\x{00A0}]+/u', ' ', html_entity_decode( Mailer::kses( $s ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+		return $norm( $a ) === $norm( $b );
 	}
 
 	public static function save(): void {
@@ -212,12 +261,12 @@ final class Settings {
 			}
 			$default = Mailer::in_site_locale( static fn() => Mailer::default_template( $key ) );
 			$subject = sanitize_text_field( (string) ( $posted[ $key ]['subject'] ?? '' ) );
-			$body    = sanitize_textarea_field( str_replace( "\r\n", "\n", (string) ( $posted[ $key ]['body'] ?? '' ) ) );
+			$body    = Mailer::kses( str_replace( "\r\n", "\n", (string) ( $posted[ $key ]['body'] ?? '' ) ) );
 
 			// Text identical to the default is not stored, so it keeps following the site language.
 			$entry = [
 				'subject' => $subject === $default['subject'] ? '' : $subject,
-				'body'    => trim( $body ) === trim( $default['body'] ) ? '' : $body,
+				'body'    => self::same_text( $body, $default['body'] ) ? '' : $body,
 			];
 			if ( '' !== $entry['subject'] || '' !== $entry['body'] ) {
 				$stored[ $key ] = $entry;
@@ -232,10 +281,19 @@ final class Settings {
 		$settings['proxy']       = ! empty( $_POST['serv_proxy'] );
 		$settings['confirm']     = ! empty( $_POST['serv_confirm'] );
 		$settings['currency']    = mb_substr( sanitize_text_field( wp_unslash( $_POST['serv_currency'] ?? '' ) ), 0, 10 );
+
+		$from_email             = sanitize_email( wp_unslash( $_POST['serv_from_email'] ?? '' ) );
+		$bad_from               = '' !== trim( (string) wp_unslash( $_POST['serv_from_email'] ?? '' ) ) && ! is_email( $from_email ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- only checked for emptiness.
+		$settings['from_email'] = $bad_from ? (string) ( $settings['from_email'] ?? '' ) : $from_email; // Keep the previous address.
+		$settings['from_name']  = mb_substr( str_replace( [ '"', '<', '>' ], '', sanitize_text_field( wp_unslash( $_POST['serv_from_name'] ?? '' ) ) ), 0, 100 );
+
 		update_option( RateLimit::OPTION, $settings, false );
 		delete_option( 'serv_notice_confirm' );
 
 		$args = [ 'serv_saved' => 1 ];
+		if ( $bad_from ) {
+			$args['serv_bad_from'] = 1;
+		}
 		$test = sanitize_key( $_POST['serv_test'] ?? '' );
 		if ( in_array( $test, Mailer::TEMPLATES, true ) ) {
 			$args['serv_test'] = Mailer::test( $test, wp_get_current_user()->user_email ) ? '1' : '0';

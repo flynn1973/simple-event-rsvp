@@ -344,9 +344,9 @@ final class Admin {
 					<td><input type="text" id="serv-mail-subject" name="serv_subject" class="large-text" required value="<?php echo esc_attr( __( 'Important update: {event}', 'simple-event-rsvp' ) ); ?>"></td>
 				</tr>
 				<tr>
-					<th scope="row"><label for="serv-mail-body"><?php esc_html_e( 'Message', 'simple-event-rsvp' ); ?></label></th>
+					<th scope="row"><label for="serv_mail_body"><?php esc_html_e( 'Message', 'simple-event-rsvp' ); ?></label></th>
 					<td>
-						<textarea id="serv-mail-body" name="serv_message" rows="10" class="large-text" required><?php echo esc_textarea( __( "Hi {name},\n\nunfortunately we have to cancel {event} ({date}).\n\nWe're sorry for the inconvenience.", 'simple-event-rsvp' ) ); ?></textarea>
+						<?php Settings::editor( __( "Hi {name},\n\nunfortunately we have to cancel {event} ({date}).\n\nWe're sorry for the inconvenience.", 'simple-event-rsvp' ), 'serv_mail_body', 'serv_message', 10 ); ?>
 						<p class="description">
 							<?php esc_html_e( 'Placeholders:', 'simple-event-rsvp' ); ?>
 							<code>{name}</code> <code>{event}</code> <code>{date}</code> <code>{people}</code> <code>{status}</code> <code>{event_link}</code> <code>{cancel_link}</code>
@@ -422,8 +422,8 @@ final class Admin {
 		};
 		$groups  = array_values( array_intersect( DB::STATUSES, array_map( 'sanitize_key', (array) ( $_POST['serv_groups'] ?? [] ) ) ) );
 		$subject = sanitize_text_field( wp_unslash( $_POST['serv_subject'] ?? '' ) );
-		$message = sanitize_textarea_field( wp_unslash( $_POST['serv_message'] ?? '' ) );
-		if ( '' === $subject || '' === $message || ! $groups ) {
+		$message = trim( Mailer::kses( str_replace( "\r\n", "\n", (string) wp_unslash( $_POST['serv_message'] ?? '' ) ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- sanitised by Mailer::kses().
+		if ( '' === $subject || '' === trim( wp_strip_all_tags( $message ) ) || ! $groups ) {
 			$back( [ 'serv_mail_error' => 'empty' ] );
 		}
 

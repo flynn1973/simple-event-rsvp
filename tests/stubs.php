@@ -123,3 +123,18 @@ function get_current_user_id(): int {
 function wp_doing_cron(): bool {
 	return true;
 }
+function wp_strip_all_tags( string $s ): string {
+	return trim( strip_tags( $s ) );
+}
+/** Simplified: blank lines → paragraphs, single line breaks → <br />; blocks that are already tags stay as they are. */
+function wpautop( string $s ): string {
+	$out = '';
+	foreach ( preg_split( "/\n{2,}/", trim( $s ) ) ?: [] as $p ) {
+		$out .= preg_match( '~^<(p|ul|ol|h[2-4]|blockquote|div)[\s>]~', $p ) ? $p . "\n" : '<p>' . str_replace( "\n", "<br />\n", $p ) . "</p>\n";
+	}
+	return $out;
+}
+/** Simplified: keeps the allowed tags (with their attributes), removes all others. */
+function wp_kses( string $s, array $allowed ): string {
+	return strip_tags( $s, array_keys( $allowed ) );
+}

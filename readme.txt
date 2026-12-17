@@ -26,6 +26,7 @@ selected groups (Going / Waitlist / Cancelled). Each attendee gets an individual
 Messages are sent in the background (Action Scheduler if installed, otherwise WP-Cron),
 so large lists don't time out; "Sent messages" shows the progress. If WP-Cron is
 disabled (DISABLE_WP_CRON), make sure a real cron job calls wp-cron.php.
+The message uses the same editor as the email templates (bold, colors, links, …).
 Placeholders: {name} {event} {date} {people} {status} {event_link} {cancel_link}
 "Send test to me" sends a sample to your own address first. Tick "Also close RSVPs"
 when the event is cancelled. Sent messages are logged per event (date, subject, groups,
@@ -62,8 +63,17 @@ Someone who cancelled can register again with the same email address.
 Events → RSVP Settings: edit subject and text of every automatic email (confirmation,
 waitlist, moved up, cancelled, already registered, organizer notification), with
 placeholders such as {name}, {event}, {date}, {people}, {details},
-{cancel_link}. "Reset to the default text" restores the built-in text, which follows
+{cancel_link}. The text is edited in the WordPress editor:
+bold, italic, underline, colors, headings, lists, quotes, alignment and links. To link
+to a placeholder, enter it as the link address (e.g. {cancel_link}). Images, tables and
+scripts are removed; bare URLs become links. Templates saved with earlier versions
+(plain text) keep working unchanged. "Reset to the default text" restores the built-in text, which follows
 the site language. "Save and send test to me" sends a sample to your own address.
+
+Sender: under Events → RSVP Settings → Sender you can set the sender name and email
+address of all RSVP emails (only these; other WordPress emails are not changed). Empty
+fields keep the WordPress default. Use an address on your own domain, or the emails may
+land in spam. SMTP plugins that force their own sender still win.
 
 == Hooks ==
 

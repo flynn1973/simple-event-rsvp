@@ -6,8 +6,10 @@ namespace SimpleEventRSVP;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Emails built from editable plain-text templates (Events → RSVP Settings), sent as
- * HTML with the plain text as the alternative part.
+ * Emails built from editable templates (Events → RSVP Settings). Templates are written
+ * in the WordPress editor and stored like post content: paragraphs as blank lines, with
+ * inline HTML for bold, italic, colors and links. They are sent as HTML with a plain-text
+ * version as the alternative part.
  * Emails are always written in the site language, even when an admin using
  * another dashboard language triggers them.
  */
@@ -115,6 +117,77 @@ final class Mailer {
 		];
 	}
 
+	/**
+	 * Sender set under RSVP Settings → Sender. Empty parts mean "WordPress default"
+	 * (or whatever an SMTP plugin sets).
+	 *
+	 * @return array{name:string,email:string}
+	 */
+	public static function sender(): array {
+		$o     = get_option( RateLimit::OPTION, [] );
+		$o     = is_array( $o ) ? $o : [];
+		$name  = trim( str_replace( [ "\r", "\n", '"', '<', '>' ], '', (string) ( $o['from_name'] ?? '' ) ) );
+		$email = trim( (string) ( $o['from_email'] ?? '' ) );
+		return [
+			'name'  => $name,
+			'email' => '' !== $email && is_email( $email ) ? $email : '',
+		];
+	}
+
+	/**
+	 * Tags and attributes allowed in email texts. Styles are filtered by wp_kses
+	 * (safe CSS only: colors, alignment, text decoration and the like).
+	 *
+	 * @return array<string,array<string,bool>>
+	 */
+	public static function allowed_html(): array {
+		$style = [ 'style' => true ];
+		return [
+			'a'          => [
+				'href'   => true,
+				'title'  => true,
+				'target' => true,
+				'style'  => true,
+			],
+			'br'         => [],
+			'hr'         => [],
+			'p'          => $style,
+			'div'        => $style,
+			'span'       => $style,
+			'strong'     => $style,
+			'b'          => $style,
+			'em'         => $style,
+			'i'          => $style,
+			'u'          => $style,
+			's'          => $style,
+			'del'        => $style,
+			'ul'         => $style,
+			'ol'         => $style,
+			'li'         => $style,
+			'blockquote' => $style,
+			'h2'         => $style,
+			'h3'         => $style,
+			'h4'         => $style,
+		];
+	}
+
+	/** Remove everything from an email text that is not in allowed_html(). */
+	public static function kses( string $html ): string {
+		return wp_kses( $html, self::allowed_html() );
+	}
+
+	/**
+	 * Fill in the placeholders of an email text written in the editor. Values are
+	 * HTML-escaped (names and answers come from visitors).
+	 *
+	 * @param array<string,string> $map placeholder => plain-text value
+	 */
+	public static function fill( string $text, array $map ): string {
+		// The link dialog turns an address like {cancel_link} into http://{cancel_link}.
+		$text = preg_replace( '~(?:https?://)?(?:\{|%7B)([a-z_]+)(?:\}|%7D)~i', '{$1}', $text ) ?? $text;
+		return strtr( $text, array_map( static fn( $v ) => esc_html( (string) $v ), $map ) );
+	}
+
 	/*
 	 * ---------------------------------------------------------------------
 	 * Links
@@ -212,7 +285,7 @@ final class Mailer {
 		return (bool) self::in_site_locale(
 			static function () use ( $a, $subject, $message ) {
 				$map = self::placeholders( $a );
-				return self::send( $a['email'], '[' . self::site_name() . '] ' . strtr( $subject, $map ), strtr( $message, $map ) . "\n\n— " . self::site_name() );
+				return self::send( $a['email'], '[' . self::site_name() . '] ' . strtr( $subject, $map ), self::fill( $message, $map ) . "\n\n— " . esc_html( self::site_name() ) );
 			}
 		);
 	}
@@ -246,7 +319,7 @@ final class Mailer {
 	private static function send_template( string $key, string $to, array $a, array $extra = [], ?array $template = null, string $prefix = '' ): bool {
 		$t   = $template ?? self::template( $key );
 		$map = $extra + self::placeholders( $a );
-		return self::send( $to, $prefix . strtr( $t['subject'], $map ), strtr( $t['body'], $map ) );
+		return self::send( $to, $prefix . strtr( $t['subject'], $map ), self::fill( $t['body'], $map ) );
 	}
 
 	/** @return array<string,string> */
@@ -309,17 +382,19 @@ final class Mailer {
 		}
 	}
 
+	/** $body is an email text with the placeholders already filled in (see fill()). */
 	private static function send( string $to, string $subject, string $body ): bool {
-		$body    = preg_replace( "/\n{3,}/", "\n\n", str_replace( "\r\n", "\n", $body ) ) ?? $body; // Tidy gaps from empty placeholders.
 		$subject = wp_strip_all_tags( str_replace( [ "\r", "\n" ], ' ', $subject ) );
+		$content = self::content( $body );
+		$text    = self::to_text( $content );
 		$html    = (bool) apply_filters( 'serv_html_mail', true );
 		$args    = apply_filters(
 			'serv_mail',
 			[
 				'to'      => $to,
 				'subject' => $subject,
-				'body'    => $html ? self::html( $body, $subject ) : $body,
-				'text'    => $body,
+				'body'    => $html ? self::wrap( $content, $subject ) : $text,
+				'text'    => $text,
 				'headers' => [ 'Content-Type: ' . ( $html ? 'text/html' : 'text/plain' ) . '; charset=UTF-8' ],
 			]
 		);
@@ -330,24 +405,45 @@ final class Mailer {
 				$phpmailer->AltBody = (string) $args['text']; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHPMailer property.
 			}
 		};
+		// Sender from the settings, for this plugin's emails only.
+		$sender    = self::sender();
+		$from      = static fn( $email ) => '' !== $sender['email'] ? $sender['email'] : $email;
+		$from_name = static fn( $name ) => '' !== $sender['name'] ? $sender['name'] : $name;
+
 		add_action( 'phpmailer_init', $alt );
+		add_filter( 'wp_mail_from', $from );
+		add_filter( 'wp_mail_from_name', $from_name );
 		try {
 			return (bool) wp_mail( $args['to'], $args['subject'], $args['body'], $args['headers'] );
 		} finally {
 			remove_action( 'phpmailer_init', $alt );
+			remove_filter( 'wp_mail_from', $from );
+			remove_filter( 'wp_mail_from_name', $from_name );
 		}
 	}
 
+	/** The complete HTML email for an email text with the placeholders filled in. */
+	public static function html( string $body, string $title = '' ): string {
+		return self::wrap( self::content( $body ), $title );
+	}
+
 	/**
-	 * Wrap a plain-text email in a simple HTML layout: paragraphs, line breaks and
-	 * clickable links. All text is escaped (names and answers come from visitors).
+	 * Email text → safe HTML for the message body: paragraphs and line breaks (wpautop),
+	 * only allowed tags, inline styles that mail apps understand, clickable bare URLs.
 	 */
-	public static function html( string $text, string $title = '' ): string {
-		$paragraphs = preg_split( "/\n{2,}/", trim( $text ) ) ?: [];
-		$body       = '';
-		foreach ( $paragraphs as $p ) {
-			$body .= '<p style="margin:0 0 16px">' . nl2br( self::linkify( esc_html( $p ) ), false ) . "</p>\n";
-		}
+	public static function content( string $body ): string {
+		$body   = preg_replace( "/\n{3,}/", "\n\n", str_replace( "\r\n", "\n", $body ) ) ?? $body; // Tidy gaps from empty placeholders.
+		$html   = self::linkify( self::kses( wpautop( trim( $body ) ) ) );
+		$accent = (string) apply_filters( 'serv_mail_accent_color', '#2271b1' );
+		$html   = self::add_style( $html, 'p', 'margin:0 0 16px' );
+		$html   = self::add_style( $html, 'ul|ol', 'margin:0 0 16px;padding-left:24px' );
+		$html   = self::add_style( $html, 'blockquote', 'margin:0 0 16px;padding-left:12px;border-left:3px solid #d1d5db;color:#4b5563' );
+		$html   = self::add_style( $html, 'h2|h3|h4', 'margin:24px 0 8px;line-height:1.3' );
+		return self::add_style( $html, 'a', 'color:' . $accent . ';word-break:break-all' );
+	}
+
+	/** Wrap the message body (from content()) in a simple HTML layout with the site name. */
+	private static function wrap( string $content, string $title ): string {
 		$site   = esc_html( self::site_name() );
 		$accent = esc_attr( (string) apply_filters( 'serv_mail_accent_color', '#2271b1' ) );
 		$title  = esc_html( $title );
@@ -366,7 +462,8 @@ final class Mailer {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border-radius:8px;border-top:4px solid {$accent}">
 <tr><td style="padding:20px 28px 0;font:600 14px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#6b7280;text-transform:uppercase;letter-spacing:.05em">{$site}</td></tr>
 <tr><td style="padding:16px 28px 12px;font:15px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1f2937">
-{$body}</td></tr>
+{$content}
+</td></tr>
 </table>
 </td></tr>
 </table>
@@ -375,23 +472,84 @@ final class Mailer {
 HTML;
 	}
 
-	/** Turn URLs in already-escaped text into links. */
-	private static function linkify( string $escaped ): string {
-		$accent = esc_attr( (string) apply_filters( 'serv_mail_accent_color', '#2271b1' ) );
+	/**
+	 * Put $css in front of the style of every $tags opening tag, so the tag's own style
+	 * (e.g. a color picked in the editor) still wins. $tags is a regex alternation.
+	 */
+	private static function add_style( string $html, string $tags, string $css ): string {
+		$css = esc_attr( $css );
 		return preg_replace_callback(
-			'~https?://[^\s<]+~i',
-			static function ( array $m ) use ( $accent ): string {
-				$url   = $m[0];
-				$trail = '';
-				// Punctuation right after a URL ends the sentence, not the URL.
-				while ( '' !== $url && str_contains( '.,;:!?)', substr( $url, -1 ) ) ) {
-					$trail = substr( $url, -1 ) . $trail;
-					$url   = substr( $url, 0, -1 );
+			'~<(' . $tags . ')(\s[^>]*)?>~i',
+			static function ( array $m ) use ( $css ): string {
+				$attrs = $m[2] ?? '';
+				if ( preg_match( '~\sstyle\s*=\s*"~i', $attrs ) ) {
+					$attrs = preg_replace( '~(\sstyle\s*=\s*")~i', '${1}' . $css . ';', $attrs, 1 ) ?? $attrs;
+				} else {
+					$attrs .= ' style="' . $css . '"';
 				}
-				return '<a href="' . $url . '" style="color:' . $accent . ';word-break:break-all">' . $url . '</a>' . $trail;
+				return '<' . $m[1] . $attrs . '>';
 			},
-			$escaped
-		) ?? $escaped;
+			$html
+		) ?? $html;
+	}
+
+	/** Plain-text version of the message body (from content()), for the alternative part. */
+	public static function to_text( string $html ): string {
+		$t = preg_replace( '~\s*\n\s*~', ' ', $html ) ?? $html; // Line breaks in HTML source mean nothing.
+		$t = preg_replace_callback(
+			'~<a\s[^>]*?href="([^"]*)"[^>]*>(.*?)</a>~is',
+			static function ( array $m ): string {
+				$url  = html_entity_decode( $m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+				$text = trim( html_entity_decode( wp_strip_all_tags( $m[2] ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+				return esc_html( '' === $text || $text === $url ? $url : $text . ' (' . $url . ')' );
+			},
+			$t
+		) ?? $t;
+		$t = preg_replace(
+			[ '~<br\s*/?>~i', '~<li[^>]*>~i', '~</li>~i', '~<hr[^>]*>~i', '~</(p|div|h[2-4]|ul|ol|blockquote)>~i' ],
+			[ "\n", '- ', "\n", "\n----\n\n", "\n\n" ],
+			$t
+		) ?? $t;
+		$t = html_entity_decode( wp_strip_all_tags( $t ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$t = preg_replace( [ '~[ \t]+\n~', '~\n[ \t]+~', "~\n{3,}~" ], [ "\n", "\n", "\n\n" ], $t ) ?? $t;
+		return trim( $t );
+	}
+
+	/** Turn bare URLs in the text (not in tags or existing links) into links. */
+	private static function linkify( string $html ): string {
+		$parts = preg_split( '~(<[^>]*>)~', $html, -1, PREG_SPLIT_DELIM_CAPTURE ) ?: [ $html ];
+		$in_a  = 0;
+		foreach ( $parts as $i => $part ) {
+			if ( '' === $part ) {
+				continue;
+			}
+			if ( '<' === $part[0] ) {
+				if ( preg_match( '~^<a[\s>]~i', $part ) ) {
+					++$in_a;
+				} elseif ( preg_match( '~^</a\s*>~i', $part ) ) {
+					$in_a = max( 0, $in_a - 1 );
+				}
+				continue;
+			}
+			if ( $in_a ) {
+				continue;
+			}
+			$parts[ $i ] = preg_replace_callback(
+				'~https?://[^\s<>"\']+~i',
+				static function ( array $m ): string {
+					$url   = $m[0];
+					$trail = '';
+					// Punctuation right after a URL ends the sentence, not the URL.
+					while ( '' !== $url && str_contains( '.,;:!?)', substr( $url, -1 ) ) ) {
+						$trail = substr( $url, -1 ) . $trail;
+						$url   = substr( $url, 0, -1 );
+					}
+					return '<a href="' . $url . '">' . $url . '</a>' . $trail;
+				},
+				$part
+			) ?? $part;
+		}
+		return implode( '', $parts );
 	}
 
 	private static function title( int $event_id ): string {
