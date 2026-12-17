@@ -2,7 +2,7 @@
 Requires at least: 6.5
 Requires PHP: 8.1
 Requires Plugins: the-events-calendar
-Stable tag: 1.8.2
+Stable tag: 1.8.3
 License: GPLv2 or later
 
 RSVPs for The Events Calendar: capacity, waitlist, custom attendee fields, cancellation links, attendee admin and CSV export.
@@ -132,6 +132,18 @@ Cache Enabler and similar, and with CDNs:
   settings page shows which address is detected for you.
 
 == Changelog ==
+
+= 1.8.3 =
+* New: formatted emails. The email templates and "Email attendees" are edited in the
+  WordPress editor: bold, italic, underline, colors, headings, lists, quotes, alignment
+  and links. To link to a placeholder, enter it as the link address (e.g. {cancel_link}).
+  Images, tables and scripts are removed. Templates saved as plain text keep working
+  unchanged; the plain-text version of each email is built from the formatted one.
+* New: sender name and email address for RSVP emails (RSVP Settings → Sender). Only
+  this plugin's emails use it; empty fields keep the WordPress default. SMTP plugins
+  that force their own sender still win.
+* Changed: the serv_mail filter gets HTML from the editor; placeholder values in it are
+  HTML-escaped.
 
 = 1.8.2 =
 * Fixed: with The Events Calendar before 6.17 on a block theme (such as WordPress 7.2's
