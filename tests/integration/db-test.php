@@ -122,7 +122,7 @@ test(
 		add( 'not_going', 0 );
 		check_same( 5, DB::going_count( EVENT ) );
 		check_same( 3, DB::going_count( EVENT, $b['id'] ) );
-		check_same( [ 'going' => 5, 'going_rsvps' => 2, 'waitlist' => 4, 'waitlist_rsvps' => 1, 'not_going' => 1 ], DB::counts( EVENT ) );
+		check_same( [ 'going' => 5, 'going_rsvps' => 2, 'waitlist' => 4, 'waitlist_rsvps' => 1, 'not_going' => 1, 'checked_in' => 0, 'checked_in_rsvps' => 0 ], DB::counts( EVENT ) );
 	}
 );
 
@@ -178,6 +178,67 @@ test(
 		$r = DB::query( [ 'event_id' => EVENT, 'search' => 'a_b', 'orderby' => 'id; DROP TABLE x', 'order' => 'asc' ] );
 		check_same( 1, $r['total'], '"_" is matched literally' );
 		check_same( 'a_b@example.com', $r['rows'][0]['email'] );
+	}
+);
+
+test(
+	'upgrade from DB version 2 adds checked_in_at and keeps the rows',
+	static function (): void {
+		$w = wpdb();
+		$t = DB::table();
+		$a = add( 'going', 2 );
+		$w->query( "ALTER TABLE {$t} DROP COLUMN checked_in_at" );
+		update_option( 'serv_db_version', '2' );
+
+		DB::maybe_upgrade();
+
+		check_same( DB_VERSION, get_option( 'serv_db_version' ) );
+		check_same( '', DB::get( $a['id'] )['checked_in_at'], 'existing rows are not checked in' );
+		check_same( false, get_option( 'serv_notice_confirm' ), 'no update notice from DB 2' );
+	}
+);
+
+test(
+	'check-in: only people going, once; undo; counted as people; filter',
+	static function (): void {
+		$a = add( 'going', 3 );
+		$b = add( 'going', 1 );
+		$w = add( 'waitlist', 1 );
+
+		check( DB::set_checked_in( $a['id'], true ), 'going attendee is checked in' );
+		check_same( '2026-01-01 00:00:03', DB::get( $a['id'] )['checked_in_at'] );
+		check( ! DB::set_checked_in( $a['id'], true ), 'checking in twice changes nothing' );
+		check( ! DB::set_checked_in( $w['id'], true ), 'waitlisted attendees cannot be checked in' );
+
+		$c = DB::counts( EVENT );
+		check_same( 3, $c['checked_in'], 'people' );
+		check_same( 1, $c['checked_in_rsvps'], 'registrations' );
+		check_same( 4, $c['going'], 'going is unchanged' );
+
+		$r = DB::query( [ 'event_id' => EVENT, 'status' => 'checked_in' ] );
+		check_same( [ $a['id'] ], array_column( $r['rows'], 'id' ) );
+
+		check( DB::set_checked_in( $a['id'], false ), 'undo' );
+		check( ! DB::set_checked_in( $a['id'], false ), 'undo twice changes nothing' );
+		check_same( '', DB::get( $a['id'] )['checked_in_at'] );
+		check_same( 0, DB::counts( EVENT )['checked_in'] );
+		check_same( '', DB::get( $b['id'] )['checked_in_at'] );
+	}
+);
+
+test(
+	'leaving "going" removes the check-in',
+	static function (): void {
+		$a = add( 'going', 1 );
+		$b = add( 'going', 1 );
+		DB::set_checked_in( $a['id'], true );
+		DB::set_checked_in( $b['id'], true );
+		DB::update( $a['id'], [ 'quantity' => 2 ] );
+		check( '' !== DB::get( $a['id'] )['checked_in_at'], 'other changes keep it' );
+		DB::update( $a['id'], [ 'status' => 'not_going' ] );
+		DB::update( $b['id'], [ 'status' => 'waitlist' ] );
+		check_same( '', DB::get( $a['id'] )['checked_in_at'] );
+		check_same( '', DB::get( $b['id'] )['checked_in_at'] );
 	}
 );
 

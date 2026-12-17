@@ -4,7 +4,7 @@ Tags: rsvp, events, registration, waitlist, the events calendar
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.8.5
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,6 +23,7 @@ Simple Event RSVP adds a registration form to the events of [The Events Calendar
 * Every confirmation email contains a personal link to cancel the registration.
 * Optional registration window, closing hours before the event, and a price per person shown on the event page.
 * Attendee list in the dashboard: filter, search, change status, delete, export as CSV.
+* Check-in at the door: a "Check in" button for each attendee, usable on a phone, and a printable check-in list.
 * "Email attendees": send a message to everyone going, waiting or cancelled, for example when an event is cancelled. Sent in the background, so large lists don't time out.
 * Notification to the event's organizer on every new, changed or cancelled registration.
 * Editable email templates with formatting (bold, italic, colors, links), and your own sender name and address.
@@ -45,6 +46,12 @@ Emails are sent as HTML in a simple card layout with the site name, with a plain
 
 At the bottom of RSVP → Attendees, "Email attendees" sends a message to the selected groups (Going / Waitlist / Cancelled). Each attendee gets their own email; addresses are never shown to other attendees. Messages are sent in the background (Action Scheduler if installed, otherwise WP-Cron), and "Sent messages" shows the progress. Tick "Also close RSVPs" when the event is cancelled.
 
+= Check-in at the door =
+
+Open RSVP → Attendees on a phone or tablet, pick the event, search for the name and tap "Check in" (it shows how many people the registration is for). "Undo" reverses a mistake. The line above the list shows how many people are checked in, the "Checked in" filter lists them, and several registrations can be checked in at once with the bulk actions. Only people who are going can be checked in; moving someone to the waitlist or cancelling removes the check-in.
+
+"Print check-in list" opens a list of everyone going, sorted by name, with the number of people, the extra details and a box to tick: for helpers without a login, or in case the Wi-Fi fails. People already checked in are ticked. Helpers at the door who use the button need a login that may edit the event (see "Who can see the attendee list?" below).
+
 = Email confirmation =
 
 By default a new registration only counts after the person clicks the link in a "Please confirm your registration" email and then "Confirm registration" on the event page. Until then it takes no spot and is not listed; it is discarded after 24 hours. The form always shows the same "check your inbox" message, so it does not reveal who is registered. Users who can manage events skip the confirmation. Turn this off under RSVP → Settings.
@@ -61,7 +68,7 @@ Registration is a plain sign-up. The cancel link in every confirmation email ope
 
 = Privacy =
 
-The plugin stores what attendees enter in the form (name, email address, number of people, answers to extra fields) in its own database table, together with the registration status and dates. Registrations that are not confirmed yet are kept for at most 24 hours. It is used only to manage the registration and to send the emails described above. The plugin sends no data to external services. Registrations can be exported and erased with Tools → Export Personal Data and Tools → Erase Personal Data; a suggested text for your privacy policy is added to Settings → Privacy.
+The plugin stores what attendees enter in the form (name, email address, number of people, answers to extra fields) in its own database table, together with the registration status and dates, including the check-in time if guests are checked in at the door. Registrations that are not confirmed yet are kept for at most 24 hours. It is used only to manage the registration and to send the emails described above. The plugin sends no data to external services. Registrations can be exported and erased with Tools → Export Personal Data and Tools → Erase Personal Data; a suggested text for your privacy policy is added to Settings → Privacy.
 
 = Languages =
 
@@ -120,6 +127,16 @@ Use the shortcode `[event_rsvp]` (or `[event_rsvp id="123"]`) and turn off the a
 Deleting the plugin removes the attendee table and all settings. To keep them, define SERV_KEEP_DATA as true in wp-config.php before deleting.
 
 == Changelog ==
+
+= 1.9.0 =
+* New: check-in at the door. RSVP → Attendees has a "Check in" button for everyone who
+  is going (also on a phone), with the number of people, "Undo", a "Checked in" filter,
+  bulk actions and a "Checked in" count. Moving someone off "Going" removes the check-in.
+* New: "Print check-in list": everyone going, A–Z, with the number of people, the extra
+  details and a box to tick.
+* The CSV export and the personal data export include the check-in time; the privacy
+  policy text mentions it.
+* Database: new column for the check-in time (DB version 3), added automatically.
 
 = 1.8.5 =
 * Changed: the plugin has its own "RSVP" menu in the admin sidebar, with Attendees and
@@ -231,6 +248,9 @@ Deleting the plugin removes the attendee table and all settings. To keep them, d
   address bar after loading (filter: serv_clean_url).
 
 == Upgrade Notice ==
+
+= 1.9.0 =
+Check-in at the door and a printable check-in list. Adds one column to the attendee table automatically; existing registrations are kept.
 
 = 1.8.5 =
 Attendees and Settings move from the Events menu to their own RSVP menu. No database changes.

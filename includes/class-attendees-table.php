@@ -52,22 +52,47 @@ final class Attendees_Table extends \WP_List_Table {
 			'waitlist'  => __( 'Move to waitlist', 'simple-event-rsvp' ),
 			'not_going' => __( 'Cancel registration', 'simple-event-rsvp' ),
 			'delete'    => __( 'Delete', 'simple-event-rsvp' ),
+			'checkin'   => __( 'Check in', 'simple-event-rsvp' ),
+			'uncheck'   => __( 'Undo check-in', 'simple-event-rsvp' ),
 		];
 	}
 
 	private function current_status(): string {
 		$status = sanitize_key( $_GET['status'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification
-		return in_array( $status, DB::STATUSES, true ) ? $status : '';
+		return in_array( $status, [ ...DB::STATUSES, 'checked_in' ], true ) ? $status : '';
+	}
+
+	/** Link for a single-row action, keeping the current filter and search. */
+	private function row_url( string $action, int $id ): string {
+		// phpcs:disable WordPress.Security.NonceVerification
+		$keep = array_filter(
+			[
+				'status' => $this->current_status(),
+				's'      => sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) ),
+			]
+		);
+		// phpcs:enable
+		return wp_nonce_url(
+			Admin::page_url(
+				$this->event_id,
+				$keep + [
+					'serv_action' => $action,
+					'attendee'    => $id,
+				]
+			),
+			'serv_row_' . $id
+		);
 	}
 
 	protected function get_views(): array {
 		$c       = DB::counts( $this->event_id );
 		$current = $this->current_status();
 		$views   = [
-			''          => [ __( 'All', 'simple-event-rsvp' ), $c['going_rsvps'] + $c['waitlist_rsvps'] + $c['not_going'] ],
-			'going'     => [ __( 'Going', 'simple-event-rsvp' ), $c['going_rsvps'] ],
-			'waitlist'  => [ __( 'Waitlist', 'simple-event-rsvp' ), $c['waitlist_rsvps'] ],
-			'not_going' => [ DB::status_label( 'not_going' ), $c['not_going'] ],
+			''           => [ __( 'All', 'simple-event-rsvp' ), $c['going_rsvps'] + $c['waitlist_rsvps'] + $c['not_going'] ],
+			'going'      => [ __( 'Going', 'simple-event-rsvp' ), $c['going_rsvps'] ],
+			'waitlist'   => [ __( 'Waitlist', 'simple-event-rsvp' ), $c['waitlist_rsvps'] ],
+			'not_going'  => [ DB::status_label( 'not_going' ), $c['not_going'] ],
+			'checked_in' => [ __( 'Checked in', 'simple-event-rsvp' ), $c['checked_in_rsvps'] ],
 		];
 		$out     = [];
 		foreach ( $views as $key => [ $label, $count ] ) {
@@ -120,23 +145,46 @@ final class Attendees_Table extends \WP_List_Table {
 	protected function column_name( $item ): string {
 		$actions = [];
 		foreach ( $this->get_bulk_actions() as $action => $label ) {
-			if ( $action === $item['status'] ) {
-				continue;
+			if ( $action === $item['status'] || in_array( $action, [ 'checkin', 'uncheck' ], true ) ) {
+				continue; // Check-in has its own button below the name.
 			}
-			$url                = wp_nonce_url(
-				Admin::page_url(
-					$this->event_id,
-					[
-						'serv_action' => $action,
-						'attendee'    => $item['id'],
-					]
-				),
-				'serv_row_' . $item['id']
-			);
 			$extra              = 'delete' === $action ? ' class="submitdelete" onclick="return confirm(\'' . esc_js( __( 'Delete this RSVP?', 'simple-event-rsvp' ) ) . '\')"' : '';
-			$actions[ $action ] = '<a href="' . esc_url( $url ) . '"' . $extra . '>' . esc_html( $label ) . '</a>';
+			$actions[ $action ] = '<a href="' . esc_url( $this->row_url( $action, $item['id'] ) ) . '"' . $extra . '>' . esc_html( $label ) . '</a>';
 		}
-		return '<strong>' . esc_html( $item['name'] ) . '</strong>' . $this->row_actions( $actions );
+		return '<strong>' . esc_html( $item['name'] ) . '</strong>' . $this->check_in_button( $item ) . $this->row_actions( $actions );
+	}
+
+	/**
+	 * Check-in button for people who are going, in the name column so that it is also
+	 * shown on phones (where the list shows only that column). Shows the number of people.
+	 */
+	private function check_in_button( array $item ): string {
+		if ( 'going' !== $item['status'] ) {
+			return '';
+		}
+		/* translators: %d: number of people */
+		$people = esc_html( sprintf( _n( '%d person', '%d people', $item['quantity'], 'simple-event-rsvp' ), $item['quantity'] ) );
+		if ( '' === $item['checked_in_at'] ) {
+			return sprintf(
+				'<div class="serv-checkin" style="margin:6px 0 2px"><a class="button button-primary" href="%s">%s</a> %s</div>',
+				esc_url( $this->row_url( 'checkin', $item['id'] ) ),
+				esc_html__( 'Check in', 'simple-event-rsvp' ),
+				$people
+			);
+		}
+		return sprintf(
+			'<div class="serv-checkin" style="margin:6px 0 2px"><span class="dashicons dashicons-yes-alt" style="color:#00a32a" aria-hidden="true"></span> %s · %s · <a href="%s">%s</a></div>',
+			esc_html(
+				sprintf(
+					/* translators: %s: time */
+					__( 'Checked in %s', 'simple-event-rsvp' ),
+					get_date_from_gmt( $item['checked_in_at'], (string) get_option( 'time_format' ) )
+				)
+			),
+			$people,
+			esc_url( $this->row_url( 'uncheck', $item['id'] ) ),
+			esc_html__( 'Undo', 'simple-event-rsvp' )
+		);
 	}
 
 	protected function column_email( $item ): string {

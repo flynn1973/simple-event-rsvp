@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Simple Event RSVP 1.8.5\n"
+"Project-Id-Version: Simple Event RSVP 1.9.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-17 08:55+0100\n"
 "PO-Revision-Date: 2026-12-16 17:00+0100\n"
@@ -1330,3 +1330,76 @@ msgstr "Teilnehmer"
 
 msgid "Settings"
 msgstr "Einstellungen"
+
+msgid "Going: %1$d / %2$s · Waitlist: %3$d · Cancelled: %4$d · Checked in: %5$d"
+msgstr "Angemeldet: %1$d / %2$s · Warteliste: %3$d · Storniert: %4$d · Eingecheckt: %5$d"
+
+msgid "Print check-in list"
+msgstr "Check-in-Liste drucken"
+
+msgid "Check-in list"
+msgstr "Check-in-Liste"
+
+msgid "Print"
+msgstr "Drucken"
+
+msgid "Check in"
+msgstr "Einchecken"
+
+msgid "Undo check-in"
+msgstr "Check-in rückgängig machen"
+
+msgid "Undo"
+msgstr "Rückgängig"
+
+msgid "Checked in"
+msgstr "Eingecheckt"
+
+#, php-format
+msgid "Checked in %s"
+msgstr "Eingecheckt um %s"
+
+#, php-format
+msgid "%1$s checked in (%2$d person)."
+msgid_plural "%1$s checked in (%2$d people)."
+msgstr[0] "%1$s eingecheckt (%2$d Person)."
+msgstr[1] "%1$s eingecheckt (%2$d Personen)."
+
+#, php-format
+msgid "Check-in undone for %s."
+msgstr "Check-in für %s rückgängig gemacht."
+
+#, php-format
+msgid "%1$s is already checked in (since %2$s)."
+msgstr "%1$s ist bereits eingecheckt (seit %2$s)."
+
+msgid "Nothing changed: only attendees who are going can be checked in."
+msgstr "Nichts geändert: Nur angemeldete Teilnehmer können eingecheckt werden."
+
+msgid "Nothing changed: not checked in."
+msgstr "Nichts geändert: nicht eingecheckt."
+
+#, php-format
+msgid "%d registration checked in."
+msgid_plural "%d registrations checked in."
+msgstr[0] "%d Anmeldung eingecheckt."
+msgstr[1] "%d Anmeldungen eingecheckt."
+
+#, php-format
+msgid "Check-in undone for %d registration."
+msgid_plural "Check-in undone for %d registrations."
+msgstr[0] "Check-in für %d Anmeldung rückgängig gemacht."
+msgstr[1] "Check-in für %d Anmeldungen rückgängig gemacht."
+
+msgid "You are not allowed to see the attendees of this event."
+msgstr "Sie dürfen die Teilnehmer dieser Veranstaltung nicht sehen."
+
+#, php-format
+msgid "%1$d registrations, %2$d people"
+msgstr "%1$d Anmeldungen, %2$d Personen"
+
+msgid "Nobody is registered as going yet."
+msgstr "Noch niemand ist angemeldet."
+
+msgid "If the organizer checks guests in at the door, we also store the time you were checked in."
+msgstr "Wenn der Veranstalter die Gäste am Eingang eincheckt, speichern wir auch den Zeitpunkt Ihres Check-ins."

@@ -64,6 +64,12 @@ final class Privacy {
 					'value' => $r['created_at'] . ' UTC',
 				],
 			];
+			if ( '' !== $r['checked_in_at'] ) {
+				$data[] = [
+					'name'  => __( 'Checked in', 'simple-event-rsvp' ),
+					'value' => $r['checked_in_at'] . ' UTC',
+				];
+			}
 			foreach ( $r['fields'] as $label => $value ) {
 				$data[] = [
 					'name'  => (string) $label,
@@ -125,6 +131,7 @@ final class Privacy {
 			wp_add_privacy_policy_content(
 				'Simple Event RSVP',
 				'<p>' . esc_html__( 'When you RSVP to an event we store your name, email address, the number of people you register, your response and any extra details the event form asks for. We use this to manage attendance and to email you about your RSVP. The event organizer can see and export this information.', 'simple-event-rsvp' ) . '</p>'
+				. '<p>' . esc_html__( 'If the organizer checks guests in at the door, we also store the time you were checked in.', 'simple-event-rsvp' ) . '</p>'
 				. '<p>' . esc_html__( 'Before a registration counts, we email you a link to confirm your address. Until you confirm, your details are kept for at most 24 hours and then deleted automatically.', 'simple-event-rsvp' ) . '</p>'
 			);
 		}

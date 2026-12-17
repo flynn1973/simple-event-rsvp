@@ -47,6 +47,7 @@ final class Admin {
 		add_action( 'admin_menu', [ $this, 'menu' ] );
 		add_action( 'admin_init', [ self::class, 'redirect_old_urls' ] );
 		add_action( 'admin_post_serv_export', [ $this, 'export' ] );
+		add_action( 'admin_post_serv_checkin_list', [ $this, 'checkin_list' ] );
 		add_action( 'admin_post_serv_broadcast', [ $this, 'broadcast' ] );
 		add_filter( 'manage_' . EventSettings::POST_TYPE . '_posts_columns', [ $this, 'add_column' ] );
 		add_action( 'manage_' . EventSettings::POST_TYPE . '_posts_custom_column', [ $this, 'render_column' ], 10, 2 );
@@ -129,6 +130,15 @@ final class Admin {
 			check_admin_referer( 'bulk-serv_attendees' );
 			$ids = array_filter( array_map( 'absint', (array) $_REQUEST['attendee'] ) );
 		}
+		$keep = array_filter(
+			[
+				'status' => sanitize_key( $_REQUEST['status'] ?? '' ),
+				's'      => sanitize_text_field( wp_unslash( $_REQUEST['s'] ?? '' ) ),
+			]
+		);
+		if ( $ids && in_array( $action, [ 'checkin', 'uncheck' ], true ) ) {
+			$this->check_in( $event_id, $ids, 'checkin' === $action, $keep );
+		}
 		if ( ! $ids || ! in_array( $action, [ 'going', 'waitlist', 'not_going', 'delete' ], true ) ) {
 			return;
 		}
@@ -173,13 +183,11 @@ final class Admin {
 		}
 		Mailer::promoted_many( array_merge( $manual, $promoted ) );
 
-		$status = sanitize_key( $_REQUEST['status'] ?? '' );
 		wp_safe_redirect(
 			self::page_url(
 				$event_id,
-				array_filter(
+				$keep + array_filter(
 					[
-						'status'        => $status,
 						'serv_done'     => $done,
 						'serv_promoted' => count( $promoted ),
 					]
@@ -187,6 +195,78 @@ final class Admin {
 			)
 		);
 		exit;
+	}
+
+	/**
+	 * Check attendees in at the door, or undo it. This changes no seats, so it needs
+	 * no event lock and never touches the waitlist.
+	 *
+	 * @param int[]                $ids  Attendee IDs.
+	 * @param array<string,string> $keep Query args to keep (status filter, search).
+	 */
+	private function check_in( int $event_id, array $ids, bool $checked_in, array $keep ): never {
+		$done = 0;
+		foreach ( $ids as $id ) {
+			$a = DB::get( $id );
+			if ( $a && $a['event_id'] === $event_id && DB::set_checked_in( $id, $checked_in ) ) {
+				++$done;
+			}
+		}
+		$args = [ $checked_in ? 'serv_checkin' : 'serv_uncheck' => $done ];
+		if ( 1 === count( $ids ) ) {
+			$args['serv_who'] = reset( $ids ); // The name is looked up on the page, so it stays out of the URL.
+		}
+		wp_safe_redirect( self::page_url( $event_id, $keep + $args ) );
+		exit;
+	}
+
+	/** Success notice after checking in or undoing a check-in. */
+	private static function render_checkin_notice( int $event_id ): void {
+		// phpcs:disable WordPress.Security.NonceVerification
+		foreach ( [ 'serv_checkin', 'serv_uncheck' ] as $key ) {
+			if ( ! isset( $_GET[ $key ] ) ) {
+				continue;
+			}
+			$done    = absint( $_GET[ $key ] );
+			$who     = DB::get( absint( $_GET['serv_who'] ?? 0 ) );
+			$who     = $who && $who['event_id'] === $event_id ? $who : null;
+			$checkin = 'serv_checkin' === $key;
+			$type    = $done ? 'success' : 'warning';
+			if ( ! $done && $who && $checkin && '' !== $who['checked_in_at'] ) {
+				// Tapped twice, or a second helper got there first.
+				$msg = sprintf(
+					/* translators: 1: attendee name, 2: time */
+					__( '%1$s is already checked in (since %2$s).', 'simple-event-rsvp' ),
+					$who['name'],
+					get_date_from_gmt( $who['checked_in_at'], (string) get_option( 'time_format' ) )
+				);
+			} elseif ( ! $done && $checkin ) {
+				$msg = __( 'Nothing changed: only attendees who are going can be checked in.', 'simple-event-rsvp' );
+			} elseif ( ! $done ) {
+				$msg = __( 'Nothing changed: not checked in.', 'simple-event-rsvp' );
+			} elseif ( $who ) {
+				$msg = sprintf(
+					$checkin
+						/* translators: 1: attendee name, 2: number of people */
+						? _n( '%1$s checked in (%2$d person).', '%1$s checked in (%2$d people).', $who['quantity'], 'simple-event-rsvp' )
+						/* translators: %s: attendee name */
+						: __( 'Check-in undone for %s.', 'simple-event-rsvp' ),
+					$who['name'],
+					$who['quantity']
+				);
+			} else {
+				$msg = sprintf(
+					$checkin
+						/* translators: %d: number of registrations */
+						? _n( '%d registration checked in.', '%d registrations checked in.', $done, 'simple-event-rsvp' )
+						/* translators: %d: number of registrations */
+						: _n( 'Check-in undone for %d registration.', 'Check-in undone for %d registrations.', $done, 'simple-event-rsvp' ),
+					$done
+				);
+			}
+			printf( '<div class="notice notice-%s is-dismissible"><p>%s</p></div>', esc_attr( $type ), esc_html( $msg ) );
+		}
+		// phpcs:enable
 	}
 
 	/** RSVP-enabled events the current user may manage. */
@@ -273,22 +353,25 @@ final class Admin {
 				echo '</div>';
 				return;
 			}
+			self::render_checkin_notice( $event_id );
 			$s = EventSettings::get( $event_id );
 			$c = DB::counts( $event_id );
 			?>
 			<p>
 				<?php
 				printf(
-					/* translators: 1: going, 2: capacity, 3: waitlist people, 4: cancelled registrations */
-					esc_html__( 'Going: %1$d / %2$s · Waitlist: %3$d · Cancelled: %4$d', 'simple-event-rsvp' ),
+					/* translators: 1: going, 2: capacity, 3: waitlist people, 4: cancelled registrations, 5: people checked in */
+					esc_html__( 'Going: %1$d / %2$s · Waitlist: %3$d · Cancelled: %4$d · Checked in: %5$d', 'simple-event-rsvp' ),
 					(int) $c['going'],
 					esc_html( $s['capacity'] ? (string) $s['capacity'] : '∞' ),
 					(int) $c['waitlist'],
-					(int) $c['not_going']
+					(int) $c['not_going'],
+					(int) $c['checked_in']
 				);
 				?>
 				&nbsp;
 				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=serv_export&event=' . $event_id ), 'serv_export_' . $event_id ) ); ?>"><?php esc_html_e( 'Export CSV', 'simple-event-rsvp' ); ?></a>
+				<a class="button" target="_blank" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=serv_checkin_list&event=' . $event_id ), 'serv_checkin_list_' . $event_id ) ); ?>"><?php esc_html_e( 'Print check-in list', 'simple-event-rsvp' ); ?></a>
 				<a class="button-link" href="<?php echo esc_url( (string) get_edit_post_link( $event_id ) ); ?>"><?php esc_html_e( 'Edit event', 'simple-event-rsvp' ); ?></a> ·
 				<a class="button-link" href="<?php echo esc_url( (string) get_permalink( $event_id ) ); ?>"><?php esc_html_e( 'View event', 'simple-event-rsvp' ); ?></a>
 			</p>
@@ -518,7 +601,7 @@ final class Admin {
 		$out = fopen( 'php://output', 'w' );
 		fwrite( $out, "\xEF\xBB\xBF" ); // UTF-8 BOM so Excel shows umlauts correctly.
 		$header = array_merge(
-			[ 'ID', __( 'Name', 'simple-event-rsvp' ), __( 'Email', 'simple-event-rsvp' ), __( 'Status', 'simple-event-rsvp' ), __( 'People', 'simple-event-rsvp' ), __( 'Registered', 'simple-event-rsvp' ) ],
+			[ 'ID', __( 'Name', 'simple-event-rsvp' ), __( 'Email', 'simple-event-rsvp' ), __( 'Status', 'simple-event-rsvp' ), __( 'People', 'simple-event-rsvp' ), __( 'Registered', 'simple-event-rsvp' ), __( 'Checked in', 'simple-event-rsvp' ) ],
 			$labels
 		);
 		fputcsv( $out, array_map( [ self::class, 'cell' ], $header ), $delim, '"', '' );
@@ -530,6 +613,7 @@ final class Admin {
 				DB::status_label( $r['status'] ),
 				$r['quantity'],
 				get_date_from_gmt( $r['created_at'], 'Y-m-d H:i' ),
+				'' !== $r['checked_in_at'] ? get_date_from_gmt( $r['checked_in_at'], 'Y-m-d H:i' ) : '',
 			];
 			foreach ( $labels as $label ) {
 				$line[] = $r['fields'][ $label ] ?? '';
@@ -538,6 +622,103 @@ final class Admin {
 		}
 		fclose( $out );
 		// phpcs:enable WordPress.WP.AlternativeFunctions
+		exit;
+	}
+
+	/**
+	 * Printable check-in list: everyone who is going, A–Z, with a box to tick at the door.
+	 * Opens as its own page in a new tab, for printing or as a fallback without Wi-Fi.
+	 */
+	public function checkin_list(): void {
+		$event_id = absint( $_GET['event'] ?? 0 );
+		check_admin_referer( 'serv_checkin_list_' . $event_id );
+		if ( ! self::can_manage_event( $event_id ) ) {
+			wp_die( esc_html__( 'You are not allowed to see the attendees of this event.', 'simple-event-rsvp' ), '', [ 'response' => 403 ] );
+		}
+
+		$rows = array_values( array_filter( DB::for_event( $event_id ), static fn( array $r ): bool => 'going' === $r['status'] ) );
+		usort( $rows, static fn( array $x, array $y ): int => strnatcasecmp( remove_accents( $x['name'] ), remove_accents( $y['name'] ) ) ?: $x['id'] <=> $y['id'] );
+		$people = array_sum( array_column( $rows, 'quantity' ) );
+		$start  = (string) get_post_meta( $event_id, '_EventStartDate', true );
+		$title  = get_the_title( $event_id );
+		$when   = $start ? mysql2date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $start ) : '';
+
+		nocache_headers();
+		header( 'Content-Type: text/html; charset=utf-8' );
+		?>
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title><?php echo esc_html( __( 'Check-in list', 'simple-event-rsvp' ) . ' – ' . $title ); ?></title>
+<style>
+	body { font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #000; margin: 2em; }
+	h1 { font-size: 20px; margin: 0 0 .2em; }
+	.meta { margin: 0 0 1.2em; color: #444; }
+	table { width: 100%; border-collapse: collapse; }
+	th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid #999; }
+	th { border-bottom: 2px solid #000; }
+	.box { width: 28px; font-size: 20px; line-height: 1; }
+	.num { width: 4em; text-align: right; }
+	.details { font-size: 12px; color: #333; }
+	tr { page-break-inside: avoid; }
+	.print { margin: 0 0 1.5em; }
+	@media print { body { margin: 0; } .print { display: none; } }
+</style>
+</head>
+<body>
+	<p class="print"><button type="button" onclick="window.print()"><?php esc_html_e( 'Print', 'simple-event-rsvp' ); ?></button></p>
+	<h1><?php echo esc_html( $title ); ?></h1>
+	<p class="meta">
+		<?php
+		echo esc_html( $when ? $when . ' · ' : '' );
+		printf(
+			/* translators: 1: number of registrations, 2: number of people */
+			esc_html__( '%1$d registrations, %2$d people', 'simple-event-rsvp' ),
+			count( $rows ),
+			(int) $people
+		);
+		?>
+	</p>
+		<?php if ( ! $rows ) : ?>
+		<p><?php esc_html_e( 'Nobody is registered as going yet.', 'simple-event-rsvp' ); ?></p>
+	<?php else : ?>
+	<table>
+		<thead>
+			<tr>
+				<th class="box" aria-label="<?php esc_attr_e( 'Checked in', 'simple-event-rsvp' ); ?>">&#x2610;</th>
+				<th><?php esc_html_e( 'Name', 'simple-event-rsvp' ); ?></th>
+				<th class="num"><?php esc_html_e( 'People', 'simple-event-rsvp' ); ?></th>
+				<th><?php esc_html_e( 'Details', 'simple-event-rsvp' ); ?></th>
+			</tr>
+		</thead>
+		<tbody>
+		<?php foreach ( $rows as $r ) : ?>
+			<?php $details = array_filter( array_map( 'strval', $r['fields'] ), static fn( string $v ): bool => '' !== $v ); ?>
+			<tr>
+				<td class="box"><?php echo '' !== $r['checked_in_at'] ? '&#x2611;' : '&#x2610;'; ?></td>
+				<td><?php echo esc_html( $r['name'] ); ?></td>
+				<td class="num"><?php echo (int) $r['quantity']; ?></td>
+				<td class="details">
+					<?php
+					$lines = [];
+					foreach ( $details as $label => $value ) {
+						$lines[] = '<strong>' . esc_html( (string) $label ) . ':</strong> ' . esc_html( $value );
+					}
+					echo implode( '<br>', $lines ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+					?>
+				</td>
+			</tr>
+		<?php endforeach; ?>
+		</tbody>
+	</table>
+	<?php endif; ?>
+</body>
+</html>
+		<?php
 		exit;
 	}
 

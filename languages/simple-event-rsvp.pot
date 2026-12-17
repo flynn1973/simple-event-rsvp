@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Simple Event RSVP 1.8.5\n"
+"Project-Id-Version: Simple Event RSVP 1.9.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-17 08:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -1140,4 +1140,77 @@ msgid "Attendees"
 msgstr ""
 
 msgid "Settings"
+msgstr ""
+
+msgid "Going: %1$d / %2$s · Waitlist: %3$d · Cancelled: %4$d · Checked in: %5$d"
+msgstr ""
+
+msgid "Print check-in list"
+msgstr ""
+
+msgid "Check-in list"
+msgstr ""
+
+msgid "Print"
+msgstr ""
+
+msgid "Check in"
+msgstr ""
+
+msgid "Undo check-in"
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Checked in"
+msgstr ""
+
+#, php-format
+msgid "Checked in %s"
+msgstr ""
+
+#, php-format
+msgid "%1$s checked in (%2$d person)."
+msgid_plural "%1$s checked in (%2$d people)."
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgid "Check-in undone for %s."
+msgstr ""
+
+#, php-format
+msgid "%1$s is already checked in (since %2$s)."
+msgstr ""
+
+msgid "Nothing changed: only attendees who are going can be checked in."
+msgstr ""
+
+msgid "Nothing changed: not checked in."
+msgstr ""
+
+#, php-format
+msgid "%d registration checked in."
+msgid_plural "%d registrations checked in."
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgid "Check-in undone for %d registration."
+msgid_plural "Check-in undone for %d registrations."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "You are not allowed to see the attendees of this event."
+msgstr ""
+
+#, php-format
+msgid "%1$d registrations, %2$d people"
+msgstr ""
+
+msgid "Nobody is registered as going yet."
+msgstr ""
+
+msgid "If the organizer checks guests in at the door, we also store the time you were checked in."
 msgstr ""

@@ -42,6 +42,7 @@ final class DB {
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   queued_at datetime NULL,
+  checked_in_at datetime NULL,
   PRIMARY KEY  (id),
   KEY event_status (event_id,status),
   KEY email (email),
@@ -220,28 +221,37 @@ final class DB {
 	}
 
 	/**
-	 * Per-status totals for an event.
+	 * Per-status totals for an event. checked_in counts people (going and checked in),
+	 * checked_in_rsvps registrations.
 	 *
-	 * @return array{going:int,going_rsvps:int,waitlist:int,waitlist_rsvps:int,not_going:int}
+	 * @return array{going:int,going_rsvps:int,waitlist:int,waitlist_rsvps:int,not_going:int,checked_in:int,checked_in_rsvps:int}
 	 */
 	public static function counts( int $event_id ): array {
 		global $wpdb;
 		$t    = self::table();
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( 'SELECT status, COUNT(*) AS n, COALESCE(SUM(quantity),0) AS q FROM %i WHERE event_id = %d GROUP BY status', $t, $event_id ),
+			$wpdb->prepare(
+				'SELECT status, COUNT(*) AS n, COALESCE(SUM(quantity),0) AS q, COUNT(checked_in_at) AS cn, COALESCE(SUM(CASE WHEN checked_in_at IS NULL THEN 0 ELSE quantity END),0) AS cq FROM %i WHERE event_id = %d GROUP BY status',
+				$t,
+				$event_id
+			),
 			ARRAY_A
 		);
 		$out  = [
-			'going'          => 0,
-			'going_rsvps'    => 0,
-			'waitlist'       => 0,
-			'waitlist_rsvps' => 0,
-			'not_going'      => 0,
+			'going'            => 0,
+			'going_rsvps'      => 0,
+			'waitlist'         => 0,
+			'waitlist_rsvps'   => 0,
+			'not_going'        => 0,
+			'checked_in'       => 0,
+			'checked_in_rsvps' => 0,
 		];
 		foreach ( $rows as $r ) {
 			if ( 'going' === $r['status'] ) {
-				$out['going']       = (int) $r['q'];
-				$out['going_rsvps'] = (int) $r['n'];
+				$out['going']            = (int) $r['q'];
+				$out['going_rsvps']      = (int) $r['n'];
+				$out['checked_in']       = (int) $r['cq'];
+				$out['checked_in_rsvps'] = (int) $r['cn'];
 			} elseif ( 'waitlist' === $r['status'] ) {
 				$out['waitlist']       = (int) $r['q'];
 				$out['waitlist_rsvps'] = (int) $r['n'];
@@ -287,7 +297,25 @@ final class DB {
 				$allowed['queued_at'] = $allowed['updated_at']; // Joins the back of the waitlist.
 			}
 		}
+		if ( isset( $allowed['status'] ) && 'going' !== $allowed['status'] ) {
+			$allowed['checked_in_at'] = null; // Only people who are going can be checked in.
+		}
 		$wpdb->update( self::table(), $allowed, [ 'id' => $id ] );
+	}
+
+	/**
+	 * Check an attendee in at the door (now, UTC) or undo it. Only people who are going
+	 * can be checked in. Returns whether the row changed.
+	 */
+	public static function set_checked_in( int $id, bool $checked_in ): bool {
+		global $wpdb;
+		$t = self::table();
+		if ( $checked_in ) {
+			$sql = $wpdb->prepare( "UPDATE %i SET checked_in_at = %s WHERE id = %d AND status = 'going' AND checked_in_at IS NULL", $t, current_time( 'mysql', true ), $id );
+		} else {
+			$sql = $wpdb->prepare( 'UPDATE %i SET checked_in_at = NULL WHERE id = %d AND checked_in_at IS NOT NULL', $t, $id );
+		}
+		return (int) $wpdb->query( $sql ) > 0; // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared just above.
 	}
 
 	public static function delete( int $id ): void {
@@ -339,7 +367,9 @@ final class DB {
 		$where  = [ 'event_id = %d' ];
 		$params = [ (int) $args['event_id'] ];
 
-		if ( ! empty( $args['status'] ) && in_array( $args['status'], self::STATUSES, true ) ) {
+		if ( 'checked_in' === ( $args['status'] ?? '' ) ) {
+			$where[] = "status = 'going' AND checked_in_at IS NOT NULL";
+		} elseif ( ! empty( $args['status'] ) && in_array( $args['status'], self::STATUSES, true ) ) {
 			$where[]  = 'status = %s';
 			$params[] = $args['status'];
 		}
@@ -373,11 +403,12 @@ final class DB {
 	}
 
 	private static function hydrate( array $row ): array {
-		$row['id']       = (int) $row['id'];
-		$row['event_id'] = (int) $row['event_id'];
-		$row['quantity'] = (int) $row['quantity'];
-		$fields          = json_decode( (string) ( $row['fields'] ?? '' ), true );
-		$row['fields']   = is_array( $fields ) ? $fields : [];
+		$row['id']            = (int) $row['id'];
+		$row['event_id']      = (int) $row['event_id'];
+		$row['quantity']      = (int) $row['quantity'];
+		$row['checked_in_at'] = (string) ( $row['checked_in_at'] ?? '' ); // '' = not checked in.
+		$fields               = json_decode( (string) ( $row['fields'] ?? '' ), true );
+		$row['fields']        = is_array( $fields ) ? $fields : [];
 		return $row;
 	}
 }

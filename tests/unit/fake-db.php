@@ -32,7 +32,8 @@ final class DB {
 			'email'     => '' !== $email ? $email : "p{$id}@example.com",
 			'fields'    => [],
 			'token'     => str_repeat( 'a', 32 ),
-			'queued_at' => self::tick(),
+			'queued_at'     => self::tick(),
+			'checked_in_at' => '',
 		];
 	}
 
@@ -51,6 +52,9 @@ final class DB {
 	public static function update( int $id, array $data ): void {
 		if ( isset( $data['status'] ) && 'waitlist' === $data['status'] && 'waitlist' !== self::$rows[ $id ]['status'] ) {
 			$data['queued_at'] = self::tick();
+		}
+		if ( isset( $data['status'] ) && 'going' !== $data['status'] ) {
+			$data['checked_in_at'] = '';
 		}
 		self::$rows[ $id ] = array_merge( self::$rows[ $id ], $data );
 	}
